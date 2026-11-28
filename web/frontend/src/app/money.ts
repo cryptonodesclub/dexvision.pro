@@ -17,8 +17,8 @@ export function other(gnot: number, kind: Kind, unit: Unit, rate: number | null,
 
 const KEY = 'dexvision:unit';
 export function createMoney() {
-  let wanted: Unit = 'GNOT', rate: number | null = null;
-  try { if (localStorage.getItem(KEY) === 'USD') wanted = 'USD'; } catch { /* storage blocked */ }
+  let wanted: Unit = 'USD', rate: number | null = null; // dollars by default; GNOT once chosen
+  try { if (localStorage.getItem(KEY) === 'GNOT') wanted = 'GNOT'; } catch { /* storage blocked */ }
   const watchers = new Set<() => void>();
   /** Dollars need a rate; without one everything stays in GNOT. */
   const unit = (): Unit => (wanted === 'USD' && rate !== null ? 'USD' : 'GNOT');
