@@ -47,7 +47,8 @@ if (path) void loadBrands().then((all) => showBrand(all.get(path)));
 /** The logo, header image and links the team listed on DexVision (core/brands.ts). */
 function showBrand(b: Brand | undefined) {
   if (!b) return;
-  if (b.banner) { $<HTMLImageElement>('brand-banner-img').src = b.banner; $('brand-banner').hidden = false; }
+  $('masthead').classList.add('branded');
+  if (b.banner) { $<HTMLImageElement>('brand-banner-img').src = b.banner; $('brand-banner').hidden = false; $('masthead').classList.add('has-banner'); }
   if (b.logo) { h1.classList.add('has-logo'); h1.insertAdjacentHTML('afterbegin', `<img class="brand-logo" src="${esc(b.logo)}" alt="" decoding="async" />`); }
   const ul = $('brand-links');
   ul.innerHTML = b.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(l.label)}</a></li>`).join('');

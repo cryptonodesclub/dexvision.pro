@@ -15,8 +15,7 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   <main id="top">
     <section class="hero tok">
       <p class="back"><a href="/">All tokens</a></p>
-      <figure class="brand-banner" id="brand-banner" hidden><img id="brand-banner-img" alt="" decoding="async" /></figure>
-      <h1></h1>
+      <div class="masthead" id="masthead"><figure class="brand-banner" id="brand-banner" hidden><img id="brand-banner-img" alt="" decoding="async" /></figure><h1></h1></div>
       <div class="now"><p class="px"><span id="px">–</span> <small class="unit">GNOT</small></p><p id="chg" class="c flat">–</p><span id="spec"></span>
         <div class="right"><Units /><div class="wins" role="group" aria-label="Time window">{wins.map(([ms, l]) => <button data-win={ms} aria-pressed={l === '24H' ? 'true' : 'false'}>{l}</button>)}</div></div></div>
       <ul class="brand-links" id="brand-links" aria-label="Links" hidden></ul>
@@ -152,10 +151,14 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
 <style is:global>
   /* Layout: the symbol bends toward its own hole; below it, the chart leads and the trade panel stays at hand. */
   .tok { padding-bottom: 26px; } .tok .back, .tok .wins { pointer-events: auto; } .back { margin: 0 0 10px; color: var(--ash); } .back a { text-underline-offset: 4px; } .back a:hover { color: var(--blue); }
-  .brand-banner { width: min(100%, 760px); aspect-ratio: 3 / 1; max-height: 260px; margin: 0 0 22px; overflow: hidden; background: #0d0d0d; box-shadow: inset 0 0 0 1px var(--rule); } .brand-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* A branded token: its header image behind the logo and the name, the name smaller so the image shows */
+  .masthead.has-banner { position: relative; display: flex; align-items: flex-end; width: min(100%, 900px); aspect-ratio: 3 / 1; max-height: 300px; padding: clamp(14px, 2.4vw, 28px); overflow: hidden; background: #0d0d0d; box-shadow: inset 0 0 0 1px var(--rule); }
+  .brand-banner { position: absolute; inset: 0; margin: 0; } .brand-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .brand-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--void) 88%, transparent) 0%, color-mix(in srgb, var(--void) 35%, transparent) 55%, transparent 100%); }
+  .masthead h1 { position: relative; } .tok .branded h1 { font-size: clamp(38px, 5.2vw, 84px); line-height: 1; text-shadow: 0 2px 18px #000; }
   .tok h1.has-logo { flex-direction: row; align-items: center; gap: .16em; } .brand-logo { flex: none; width: .78em; height: .78em; object-fit: cover; border-radius: 18%; background: #0d0d0d; }
   .brand-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; pointer-events: auto; } .brand-links a { display: inline-block; padding: 9px 14px; font: 600 12px/1 var(--data); color: var(--ink); text-decoration: none; background: color-mix(in srgb, var(--void) 82%, transparent); box-shadow: inset 0 0 0 1px var(--rule); } .brand-links a:hover { color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-  @media (max-width: 820px) { .brand-banner { width: 100%; } }
+  @media (max-width: 820px) { .masthead.has-banner { width: 100%; } .tok .branded h1 { font-size: clamp(32px, 10vw, 60px); } }
   .tok h1 { font-size: clamp(54px, min(calc(74vw / var(--n, 5)), 17vh), 210px); line-height: .92; }
   .now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 18px; font-variant-numeric: tabular-nums; } .now p { margin: 0; text-shadow: 0 0 12px #000, 0 0 4px #000; } .px { font-size: clamp(26px, 2.6vw, 40px); font-weight: 600; line-height: 1.1; } .px small.unit { font-size: 15px; font-weight: 400; color: var(--blue); } .now .c { font-size: 22px; }
   #chg.up::before { content: '▲ '; font-size: .7em; } #chg.down::before { content: '▼ '; font-size: .7em; } #spec svg { display: block; }
