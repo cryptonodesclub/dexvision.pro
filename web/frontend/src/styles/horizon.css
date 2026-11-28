@@ -102,7 +102,7 @@ h1 i { will-change: auto; }
 @media (max-width: 480px) {
   header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'mark usd' 'nets wallet' 'search search'; gap: 10px; padding-block: 14px; }
   .block:not(.usd) { display: none; } .mark { font-size: 19px; } .usd { justify-self: end; padding: 0; background: none; font-size: 11px; }
-  .nets button { padding: 10px 9px; font-size: 11px; } .wallet button { padding: 11px 10px; font-size: 12px; } #w-main { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; }
+  .nets { justify-self: start; } .nets button { padding: 10px 9px; font-size: 11px; } .wallet button { padding: 11px 10px; font-size: 12px; } #w-main { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; }
 }
 /* Phones: tables keep the columns a glance needs; the rest scroll sideways or show on wider screens. */
 @media (max-width: 560px) {
