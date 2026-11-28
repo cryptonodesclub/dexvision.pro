@@ -50,3 +50,24 @@ export function outcome(b: Book, toGnot: number, priceGnot: number | null): Outc
   const left = Math.max(0, b.bought - b.sold), leftGnot = priceGnot === null ? null : left * priceGnot;
   return { spentGnot, gotGnot, volumeGnot, net, left, leftGnot, total: leftGnot === null ? null : net + leftGnot, tier: tierOf(volumeGnot) };
 }
+
+/** The same account counting only its trades from block `from` on; null when it made none since. */
+export function since(b: Book, from: number): Book | null {
+  if (from <= 1) return b;
+  const trades = b.trades.filter((t) => t.height >= from);
+  if (!trades.length) return null;
+  const out: Book = { address: b.address, buys: 0, sells: 0, bought: 0, sold: 0, spent: 0, got: 0, trades };
+  for (const t of trades) if (t.buy) { out.buys++; out.bought += t.amount; out.spent += t.paid; } else { out.sells++; out.sold += t.amount; out.got += t.paid; }
+  return out;
+}
+
+/** One line of the leaderboard: the account's trades from the cut on, and what they add up to. */
+export interface Ranked { address: string; book: Book; o: Outcome }
+/** What the leaderboard ranks by: the result, or sold minus bought while the token has no price. */
+export const pnlOf = (o: Outcome): number => o.total ?? o.net;
+/** Every account that traded from block `from` on, the one that made the most first. */
+export function ranking(all: ReadonlyMap<string, Book>, toGnot: number, priceGnot: number | null, from = 0): Ranked[] {
+  const out: Ranked[] = [];
+  for (const b of all.values()) { const w = since(b, from); if (w) out.push({ address: b.address, book: w, o: outcome(w, toGnot, priceGnot) }); }
+  return out.sort((a, b) => pnlOf(b.o) - pnlOf(a.o) || b.o.volumeGnot - a.o.volumeGnot);
+}

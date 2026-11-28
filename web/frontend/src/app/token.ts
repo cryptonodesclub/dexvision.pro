@@ -173,7 +173,7 @@ $('source').addEventListener('toggle', async () => {
   } catch { $('code').textContent = 'The source could not be read. Close this and open it again to retry.'; }
 });
 
-/* ---- Trades | Holders tabs ---- */
+/* ---- Trades | Top traders | Holders tabs ---- */
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabrow [role="tab"]')];
 function showTab(t: HTMLButtonElement, focus = false) {
   for (const x of tabs) {
@@ -181,8 +181,9 @@ function showTab(t: HTMLButtonElement, focus = false) {
     x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
     $(x.getAttribute('aria-controls')!).hidden = !on;
   }
-  $('trades-of').hidden = t.id !== 'tab-trades';
+  $('trades-of').hidden = t.id === 'tab-holders';
   if (t.id === 'tab-holders') { people?.redraw(); backing?.redraw(); } // a hidden canvas has no size to draw at
+  if (t.id === 'tab-top') traders?.top();
   if (focus) t.focus();
 }
 for (const t of tabs) {

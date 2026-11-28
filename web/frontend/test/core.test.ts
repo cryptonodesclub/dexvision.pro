@@ -8,7 +8,7 @@ import { HISTORY } from '../src/core/venues/index.ts';
 import golden from '../../../services/history/testdata/small.json';
 import { WUGNOT } from '../src/core/config.ts';
 import { createEngine } from '../src/core/engine.ts';
-import { books, outcome, tierOf, tierRange, TIERS } from '../src/core/traders.ts';
+import { books, outcome, pnlOf, ranking, since, tierOf, tierRange, TIERS } from '../src/core/traders.ts';
 import { BY, Indexer, IndexerError, signer, TAIL, TX, type ChainEvent, type EventFilter } from '../src/core/indexer.ts';
 import { mapPool, postJson } from '../src/core/net.ts';
 import { assertPoolPath, InputError, parseRealm } from '../src/core/paths.ts';
@@ -1039,6 +1039,18 @@ describe('trader books', () => {
     expect([o.spentGnot, o.gotGnot, o.volumeGnot, o.net, o.left]).toEqual([12, 8, 20, -4, 70]);
     expect(o.leftGnot).toBeCloseTo(21); expect(o.total).toBeCloseTo(17); expect(o.tier.name).toBe('Shrimp');
     expect(outcome(books(fills, true).get('a')!, 2, null)).toMatchObject({ spentGnot: 24, gotGnot: 16, leftGnot: null, total: null });
+  });
+  it('ranks accounts by what they made, over all time or from a block on', () => {
+    const all = books(fills, true);
+    // a: spent 12, got 8, holds 70 at 0.3 = +17; b: spent 10, holds 50 at 0.3 = +5
+    expect(ranking(all, 1, 0.3).map((r) => [r.address, Math.round(pnlOf(r.o))])).toEqual([['a', 17], ['b', 5]]);
+    // from block 3: a sold 40 for 8 and bought 10 for 2, holds nothing left from those (sold more) = +6; b made no trade since
+    const late = ranking(all, 1, 0.3, 3);
+    expect(late.map((r) => r.address)).toEqual(['a']);
+    expect([late[0]!.book.buys, late[0]!.book.sells, late[0]!.o.net, late[0]!.o.left]).toEqual([1, 1, 6, 0]);
+    expect(since(all.get('a')!, 0)).toBe(all.get('a')); expect(since(all.get('b')!, 3)).toBeNull();
+    // without a price, by sold minus bought: a -4 beats b -10
+    expect(ranking(all, 1, null).map((r) => [r.address, pnlOf(r.o)])).toEqual([['a', -4], ['b', -10]]);
   });
   it('names sizes by decades of GNOT', () => {
     expect([0, 99, 100, 999, 1_000, 10_000, 99_999, 100_000, 5e6].map((v) => tierOf(v).name)).toEqual(['Shrimp', 'Shrimp', 'Fish', 'Fish', 'Dolphin', 'Shark', 'Shark', 'Whale', 'Whale']);

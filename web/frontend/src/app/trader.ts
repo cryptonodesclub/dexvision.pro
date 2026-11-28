@@ -1,14 +1,20 @@
 import { WUGNOT } from '../core/config.ts';
 import type { Engine } from '../core/engine.ts';
 import type { MarketRow } from '../core/overview.ts';
-import { outcome, tierRange, type Book, type Outcome, type Tier } from '../core/traders.ts';
+import { outcome, pnlOf, ranking, tierRange, type Book, type Outcome, type Ranked, type Tier } from '../core/traders.ts';
 import { age, amount, count, esc } from './format.ts';
 import { explorer, shortAddress, symbolOf, txUrl } from './links.ts';
 import type { createMoney } from './money.ts';
+import { sortable, sortBy, type Keys } from './sort.ts';
 
 type Money = ReturnType<typeof createMoney>;
 const SHOWN = 200; // trades listed in the panel, newest first
 const AGAIN = 15_000; // a market that keeps trading is read again at most this often
+const TOP = 50; // leaderboard lines before "Show all"
+const DAY = 86_400_000, SPANS: Record<string, number> = { '1d': DAY, '7d': 7 * DAY, '30d': 30 * DAY, all: 0 };
+const CUT_AGAIN = 300_000; // where a period starts is looked up again after this long
+type Line = Ranked & { rank: number };
+const BY_LINE: Keys<Line> = { rank: (r) => r.rank, trader: (r) => r.address, bought: (r) => r.o.spentGnot, sold: (r) => r.o.gotGnot, pnl: (r) => pnlOf(r.o), held: (r) => r.o.leftGnot, trades: (r) => r.book.buys + r.book.sells };
 
 /** The size of every account that traded in the selected market, and a panel with one account's trades. */
 export function createTraders(engine: Engine, money: Money, path: string, symbol: string, changed: () => void) {
@@ -18,7 +24,7 @@ export function createTraders(engine: Engine, money: Money, path: string, symbol
 
   async function load(k: string) {
     busy = true;
-    try { const got = await engine.traders(path, k); if (k === key) { data = got; at = Date.now(); changed(); if (open) void show(open); paint(); } }
+    try { const got = await engine.traders(path, k); if (k === key) { data = got; at = Date.now(); changed(); if (open) void show(open); paint(); top(); } }
     catch (e) { console.warn('[DexVision] could not read the traders of', k, e); }
     finally { busy = false; }
   }
@@ -116,29 +122,84 @@ export function createTraders(engine: Engine, money: Money, path: string, symbol
   function hideCard() { clearTimeout(timer); over = null; card.hidden = true; }
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const t = (e.target as Element).closest<HTMLElement>('#trades [data-trader]');
+    const t = (e.target as Element).closest<HTMLElement>(':is(#trades, #leaders) [data-trader]');
     if (!t || t === over) return;
     clearTimeout(timer);
     timer = window.setTimeout(() => { over = t; card.hidden = false; paint(); }, 120);
   });
   document.addEventListener('pointerout', (e) => {
-    const t = (e.target as Element).closest('#trades [data-trader]');
+    const t = (e.target as Element).closest(':is(#trades, #leaders) [data-trader]');
     if (t && !t.contains(e.relatedTarget as Node | null)) hideCard();
   });
   addEventListener('scroll', hideCard, { passive: true }); // the page moved under the pointer
   addEventListener('keydown', (e) => { if (e.key === 'Escape') hideCard(); });
   document.addEventListener('click', hideCard, true);
 
+  /* ---- Top traders: the accounts that made the most in this market, over a period ---- */
+  const el = (id: string) => document.getElementById(id)!;
+  const topBody = el('leaders'), topPanel = el('panel-top'), topNone = el('no-top'), topMore = el('top-more'), topSays = el('top-says');
+  const spanButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-span]')];
+  const topOrder = sortable(topBody.closest('table')!, () => top());
+  const cuts = new Map<string, { height: number; at: number }>(), cutting = new Set<string>();
+  let span = 'all', topAll = false;
+  /** The first block of the period, or undefined while it is looked up. */
+  function cutOf(s: string): number | undefined {
+    const ms = SPANS[s]!;
+    if (!ms) return 0;
+    const c = cuts.get(s);
+    if ((!c || Date.now() - c.at > CUT_AGAIN) && !cutting.has(s)) {
+      cutting.add(s);
+      void engine.indexer.latestHeight().then((latest) => engine.indexer.heightAt(Date.now() - ms, latest, ms * 0.01))
+        .then((height) => { cuts.set(s, { height, at: Date.now() }); }, (e) => { console.warn('[DexVision] could not find where the period starts', e); })
+        .finally(() => { cutting.delete(s); top(); });
+    }
+    return c?.height;
+  }
+  const nil = '<span class="nil">–</span>', n = (k: number) => `${count(k)} ${k === 1 ? 'trade' : 'trades'}`;
+  function top() {
+    if (topPanel.hidden) return;
+    const q = market && toGnot(market), from = cutOf(span);
+    const wait = (text: string) => { topBody.innerHTML = ''; topNone.hidden = false; topNone.textContent = text; topMore.hidden = true; topSays.textContent = ''; };
+    if (!market || !data) return wait('Reading every trade of this market');
+    if (q === null || q === undefined) return wait('This market has no price yet, so results cannot be compared.');
+    if (from === undefined) return wait(cuts.has(span) ? 'Reading every trade of this market' : 'Finding where the period starts');
+    const lines: Line[] = ranking(data.books, q, market.priceGnot, from).map((r, i) => ({ ...r, rank: i + 1 }));
+    const sorted = sortBy(lines, topOrder, BY_LINE), shown = topAll ? sorted : sorted.slice(0, TOP);
+    const won = lines.filter((r) => pnlOf(r.o) > 1e-9).length;
+    topSays.textContent = lines.length ? `${count(lines.length)} ${lines.length === 1 ? 'trader' : 'traders'}, ${count(won)} in profit${data.partial ? '. The oldest trades could not be read.' : ''}` : '';
+    topBody.innerHTML = shown.map((r) => {
+      const b = r.book, o = r.o, t = figures(r.address)?.tier ?? o.tier, pnl = pnlOf(o);
+      return `<tr><td class="l rank">#${r.rank}</td>
+        <td class="l who"><span class="size" title="${esc(t.name)}: ${esc(tierRange(t))} bought and sold here">${t.icon}</span><button type="button" class="trader" data-trader="${esc(r.address)}" title="Trades of ${esc(r.address)}">${esc(shortAddress(r.address))}</button></td>
+        <td>${b.buys ? `<b class="down">${money.text(o.spentGnot, 'amount')}</b><small>${amount(b.bought)} · ${n(b.buys)}</small>` : nil}</td>
+        <td>${b.sells ? `<b class="up">${money.text(o.gotGnot, 'amount')}</b><small>${amount(b.sold)} · ${n(b.sells)}</small>` : nil}</td>
+        <td class="pnl"><b class="${tone(pnl)}">${signed(pnl)}</b></td>
+        <td>${o.left > 0 && o.leftGnot !== null ? `<b>${money.text(o.leftGnot, 'amount')}</b><small>${amount(o.left)} ${esc(symbol)}</small>` : nil}</td>
+        <td>${count(b.buys + b.sells)}</td></tr>`;
+    }).join('');
+    topNone.hidden = lines.length > 0;
+    topNone.textContent = span === 'all' ? 'No trades with a known signer in this market yet.' : 'No trades in this market in this period.';
+    topMore.hidden = lines.length <= TOP; topMore.textContent = topAll ? 'Show fewer' : `Show all ${count(lines.length)}`;
+  }
+  for (const b of spanButtons) b.addEventListener('click', () => {
+    span = b.dataset['span']!; topAll = false;
+    for (const x of spanButtons) x.setAttribute('aria-pressed', String(x === b));
+    top();
+  });
+  topMore.addEventListener('click', () => { topAll = !topAll; top(); });
+
   return {
     /** Follows the selected market. `moved`: it traded since the last look. */
     sync(m: MarketRow, moved: boolean) {
       market = m;
       queueMicrotask(() => { if (over && !over.isConnected) hideCard(); });
-      if (m.key !== key) { key = m.key; data = null; void load(key); }
+      if (m.key !== key) { key = m.key; data = null; topAll = false; void load(key); top(); }
       else if (moved && !busy && Date.now() - at > AGAIN) void load(key);
     },
     tier(address: string | undefined): Tier | null { return address ? figures(address)?.tier ?? null : null; },
     /** Paints the panel again, for a change of unit. */
-    redraw() { if (open && dialog.open) void show(open); paint(); },
+    redraw() { if (open && dialog.open) void show(open); paint(); top(); },
+    /** Paints the leaderboard, when its tab is opened. */
+    top,
   };
 }
