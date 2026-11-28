@@ -14,7 +14,7 @@ import { BY, Indexer, IndexerError, signer, TAIL, TX, type ChainEvent, type Even
 import { mapPool, postJson } from '../src/core/net.ts';
 import { assertPoolPath, InputError, parseRealm } from '../src/core/paths.ts';
 import { candles, ema, price0in1, priceAll, relevant, sides, type PricedMarket } from '../src/core/price.ts';
-import { detail, pick, priceAt, summarize, type Activity, type LiveMarket, type Row, type Snapshot } from '../src/core/overview.ts';
+import { detail, flowOf, pick, priceAt, summarize, type Activity, type LiveMarket, type Row, type Snapshot } from '../src/core/overview.ts';
 import { age, amount, esc, pct, price as fmtPrice, usd, usdAmount, usdPrice } from '../src/app/format.ts';
 import { display, other } from '../src/app/money.ts';
 import { pathFromLocation, shortAddress, tokenUrl, txUrl } from '../src/app/links.ts';
@@ -1075,5 +1075,14 @@ describe('token brands', () => {
     expect([...b.keys()]).toEqual([T]);
     expect(b.get(T)).toEqual({ logo: null, banner: null, links: [{ label: 'GitHub', url: 'https://github.com/x' }] });
     expect(parseBrands(null, 'onyx').size).toBe(0); expect(parseBrands({ onyx: 'x' }, 'onyx').size).toBe(0);
+  });
+});
+
+describe('flow', () => {
+  const t = (time: number, buy: boolean, valueGnot: number | null, by?: string) => ({ market: 'm', venue: 'v', pairedWith: 'p', time, height: time, buy, price: 1, priceGnot: 1, amount: 1, valueGnot, ...(by ? { by } : {}) });
+  it('counts buys and sells, GNOT each way and distinct accounts since a time', () => {
+    const list = [t(5, true, 10, 'a'), t(6, true, 5, 'a'), t(7, false, 4, 'b'), t(8, false, null, 'a'), t(9, true, 1), t(1, true, 100, 'c')];
+    expect(flowOf(list, 5)).toEqual({ buys: 3, sells: 2, buyGnot: 16, sellGnot: 4, buyers: 1, sellers: 2, traders: 2 });
+    expect(flowOf(list, 100)).toEqual({ buys: 0, sells: 0, buyGnot: 0, sellGnot: 0, buyers: 0, sellers: 0, traders: 0 });
   });
 });

@@ -6,14 +6,14 @@ the free, on-chain profile; this is separate.)
 
 Where it shows:
 
-- **Token page:** the header image behind the logo and the name, and a button per link under the price.
+- **Token page:** the logo next to the name, and in the summary card beside the chart the header image (with the logo and symbol on it) and a button per link.
 - **Home page:** the logo next to the symbol in the token list and in the "24H top gainers" strip.
 
 ## Adding a token
 
 1. Put the images in `web/frontend/public/brands/`, named after the token, for example `gns-logo.png` and `gns-banner.jpg`.
    - Logo: square, 256×256 to 512×512, PNG, JPG, WebP or SVG.
-   - Header: 3:1, ideally 1500×500, JPG or WebP, under 300 KB. It is cropped to 3:1 and the centre is kept. The logo and name sit on its lower left, so keep text and faces out of that corner.
+   - Header: 3:1, ideally 1500×500, JPG or WebP, under 300 KB. It is cropped to 3:1 and the centre is kept. The logo and symbol sit on its lower left, so keep text and faces out of that corner.
 2. Add the token to `web/frontend/public/data/brands.json`, under the chain it trades on (`mainnet` or `onyx`). The key is the token's full path, as in its page address with `gno.land` in front:
 
    ```json

@@ -82,6 +82,19 @@ export interface MarketRow {
 export interface TradeRow { market: string; venue: string; pairedWith: string; time: number; height: number; buy: boolean; price: number; priceGnot: number | null; amount: number; valueGnot: number | null; tx?: string; by?: string }
 export interface Detail { row: Row; markets: MarketRow[]; trades: TradeRow[] }
 
+/** Who bought and who sold since `since`: trades, GNOT moved each way, and distinct accounts. */
+export interface Flow { buys: number; sells: number; buyGnot: number; sellGnot: number; buyers: number; sellers: number; traders: number }
+export function flowOf(trades: readonly TradeRow[], since: number): Flow {
+  const f: Flow = { buys: 0, sells: 0, buyGnot: 0, sellGnot: 0, buyers: 0, sellers: 0, traders: 0 };
+  const buyers = new Set<string>(), sellers = new Set<string>();
+  for (const t of trades) {
+    if (t.time < since) continue;
+    if (t.buy) { f.buys++; f.buyGnot += t.valueGnot ?? 0; if (t.by) buyers.add(t.by); } else { f.sells++; f.sellGnot += t.valueGnot ?? 0; if (t.by) sellers.add(t.by); }
+  }
+  f.buyers = buyers.size; f.sellers = sellers.size; f.traders = new Set([...buyers, ...sellers]).size;
+  return f;
+}
+
 /** One token seen from its own side: every market it trades in, and who traded lately. */
 export function detail(s: Snapshot, a: Activity | null, path: string, window: number, now: number): Detail | null {
   const row = summarize(s, a, window, now).rows.find((r) => r.token.path === path);

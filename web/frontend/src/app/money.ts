@@ -75,6 +75,8 @@ export function createMoney() {
   const text = (gnot: number | null, kind: Kind) => display(gnot, kind, unit(), rate);
   return {
     unit, text,
+    /** Dollars per GNOT, or null while unknown. */
+    rate: (): number | null => rate,
     /** Attributes for a cell that holds the figure. `fixed`: the cell shows something else, so the tooltip is always dollars. */
     attrs: (gnot: number | null, kind: Kind, past = false, fixed = false): string => (gnot === null || !Number.isFinite(gnot) ? '' : ` data-gnot="${gnot}" data-kind="${kind}"${past ? ' data-past' : ''}${fixed ? ' data-fixed' : ''}`),
     /** Writes a figure into an element. With `fixed` the text never changes unit, only the tooltip is added. */

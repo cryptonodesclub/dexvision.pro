@@ -1,11 +1,11 @@
 import { NETWORK, WUGNOT } from '../core/config.ts';
 import { createEngine } from '../core/engine.ts';
-import { detail, type Detail, type MarketRow } from '../core/overview.ts';
+import { detail, flowOf, summarize, type Detail, type MarketRow } from '../core/overview.ts';
 import { parseRealm } from '../core/paths.ts';
 import { createPriceChart } from './chart.ts';
 import { createFeed, type FeedState } from './feed.ts';
 import { openStore, wireClear } from './store.ts';
-import { age, amount, count, esc, pct, price } from './format.ts';
+import { age, amount, count, esc, pct, price, usdPrice } from './format.ts';
 import { createHolders } from './holders.ts';
 import { createLiquidity } from './liquidity.ts';
 import { createMoney } from './money.ts';
@@ -45,14 +45,19 @@ h1.setAttribute('aria-label', symbol); h1.style.setProperty('--n', String(Math.m
 h1.innerHTML = `<span>${esc(symbol)}</span>`;
 if (path) void loadBrands().then((all) => showBrand(all.get(path)));
 /** The logo, header image and links the team listed on DexVision (core/brands.ts). */
+let brand: Brand | undefined;
 function showBrand(b: Brand | undefined) {
   if (!b) return;
-  $('masthead').classList.add('branded');
-  if (b.banner) { $<HTMLImageElement>('brand-banner-img').src = b.banner; $('brand-banner').hidden = false; $('masthead').classList.add('has-banner'); }
+  brand = b;
   if (b.logo) { h1.classList.add('has-logo'); h1.insertAdjacentHTML('afterbegin', `<img class="brand-logo" src="${esc(b.logo)}" alt="" decoding="async" />`); }
-  const ul = $('brand-links');
+  if (b.banner) {
+    $<HTMLImageElement>('card-banner-img').src = b.banner; $('card-banner').hidden = false;
+    $('card-name').innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="" />` : ''}<span>${esc(symbol)}</span>`;
+  }
+  const ul = $('card-links');
   ul.innerHTML = b.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(l.label)}</a></li>`).join('');
   ul.hidden = !b.links.length;
+  render();
 }
 createStage((scene) => {
   const narrow = innerWidth < 820, n = narrow ? narrowHole() : null, r = n ? n.r : Math.min(innerWidth * 0.13, 190);
@@ -110,13 +115,31 @@ function render() {
   const none = $('no-trades'); none.hidden = mine.length > 0;
   none.textContent = !state.activity ? 'Reading trades' : 'No trades here in the last 7 days.';
 
-  slots(m);
+  slots(m); card(d, m, now);
   people?.setPrice(row.price); backing?.setMarkets(d.markets);
   const when = new Date(state.snap.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), bad = [...new Set(state.snap.unavailable.map((u) => u.source))];
   if (state.error) status(`Could not reach gno.land. Showing prices from ${when}; trying again.`, true);
   else if (state.stale) status(`Showing prices from ${when} while the chain is read.`, false);
   else if (bad.length) status(`Could not read ${bad.join(', ')}. Some figures may be incomplete.`, true);
   else status(`Read from the chain at ${when}. Depth is the GNOT behind the price.`, false);
+}
+/** The summary beside the chart: prices, size, change over each window, and who bought and sold in this one. */
+function card(d: Detail, m: MarketRow, now: number) {
+  const { row } = d, rate = money.rate(), logo = brand?.logo && !brand.banner ? `<img class="tlogo" src="${esc(brand.logo)}" alt="" width="20" height="20" />` : '';
+  $('card-pair').innerHTML = `${logo}${esc(symbol)} / ${esc(symbolOf(m.pairedWith))}`; $('card-venue').textContent = `${m.venue}, ${m.feePct}% fee`;
+  $('c-usd').textContent = rate !== null && row.price !== null ? usdPrice(row.price * rate) : 'n/a'; $('c-gnot').textContent = price(row.price);
+  money.set($('c-dep'), row.depth, 'amount'); money.set($('c-cap'), row.marketCap, 'amount'); $('c-acc').textContent = count(row.accounts);
+  document.querySelectorAll<HTMLElement>('[data-chg]').forEach((b) => {
+    const w = +b.dataset['chg']!, c = w === view.win ? row.change : summarize(state!.snap!, state!.activity, w, now).rows.find((r) => r.token.path === path)?.change ?? null;
+    b.textContent = pct(c); b.className = tone(c);
+  });
+  const f = flowOf(d.trades, now - view.win), split = (id: string, all: string, a: string, b: string, x: number, y: number) => {
+    $(`f-${id}-all`).textContent = all; $(`f-${id}-a`).textContent = a; $(`f-${id}-b`).textContent = b;
+    $(`f-${id}-bar`).style.width = `${(x + y > 0 ? (x / (x + y)) * 100 : 50).toFixed(1)}%`;
+  };
+  split('tx', count(f.buys + f.sells), count(f.buys), count(f.sells), f.buys, f.sells);
+  split('vol', money.text(f.buyGnot + f.sellGnot, 'amount'), money.text(f.buyGnot, 'amount'), money.text(f.sellGnot, 'amount'), f.buyGnot, f.sellGnot);
+  split('who', count(f.traders), count(f.buyers), count(f.sellers), f.buyers, f.sellers);
 }
 /** The trader's size in this market, once every trade of it has been read. */
 function sizeOf(by: string | undefined): string {
