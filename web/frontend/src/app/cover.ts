@@ -65,6 +65,14 @@ function cells(r: Row, now: number, moved: string): string {
     <td${money.attrs(r.volume, 'amount')}>${money.text(r.volume, 'amount')}</td><td${money.attrs(r.depth, 'amount')}>${money.text(r.depth, 'amount')}</td><td${money.attrs(r.marketCap, 'amount')}>${money.text(r.marketCap, 'amount')}</td><td>${count(r.trades)}${r.partial ? '+' : ''}</td><td>${count(r.accounts)}</td><td class="l"><span class="venue">${esc(r.venue)}${r.stage ? `<small>${esc(r.stage)}</small>` : ''}</span></td><td>${age(r.created, now)}</td>`;
 }
 
+const DAY = 864e5, TICKER = 10;
+/** The strip under the header: the tokens that rose most in the last 24 hours, whatever the list shows. */
+function ticker(o: Overview, reading: boolean) {
+  const up = pick(o.rows, 'gainers').slice(0, TICKER);
+  $('tk').innerHTML = up.length ? up.map((r, i) => `<li><a href="${esc(tokenUrl(r.token.path))}"><span class="tk-n">#${i + 1}</span><b>${esc(r.token.symbol)}</b><span class="up">${pct(r.change)}</span><small${money.attrs(r.volume, 'amount')}>vol ${money.text(r.volume, 'amount')}${money.unit() === 'GNOT' ? ' GNOT' : ''}</small></a></li>`).join('')
+    : `<li class="tk-wait">${reading ? 'Reading the last 24 hours of trades' : 'No token is up in the last 24 hours.'}</li>`;
+}
+
 function render() {
   if (!feedState?.snap) { if (feedState?.error) fail(feedState.error); return; }
   const { snap, activity, stale: old, error, moved } = feedState, now = Date.now();
@@ -85,6 +93,8 @@ function render() {
 
   const empty = $('empty'); empty.hidden = rows.length > 0;
   if (!rows.length) empty.textContent = view.venue && !pick(o.rows, 'trending', '', view.venue).length ? `No token trades on ${view.venue} right now.` : view.q.trim() ? 'No token matches that search. Try a symbol or a path such as gno.land/r/gnoswap/gns.' : !activity || activity.span < view.win ? `Reading the last ${w} of trades` : view.tab === 'gainers' ? `No token is up in the last ${w}. Try a longer window.` : `No token is down in the last ${w}. Try a longer window.`;
+
+  ticker(view.win === DAY ? o : summarize(snap, activity, DAY, now), !activity || activity.span < DAY);
 
   // orbit: whoever trades most, then the deepest
   const top = pick(o.rows, 'volume').slice(0, bodies.length);
