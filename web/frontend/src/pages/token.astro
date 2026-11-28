@@ -267,4 +267,5 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   #stop .lede { margin-top: 0; } #page .state { margin-top: 34px; }
   @media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); } .side { display: contents; } .side > .card { order: -1; } .desk > .chart { position: relative; top: 0; } .trade { position: relative; top: 0; min-height: 320px; } .slot.chart { min-height: 380px; } }
   @media (max-width: 820px) { .hero.tok { padding-top: clamp(40px, 14vw, 120px); } .tok h1 { font-size: clamp(46px, calc(118vw / var(--n, 5)), 130px); } .now .right { margin-left: 0; } .src { grid-template-columns: minmax(0, 1fr); } #files { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--rule); } #files button { white-space: nowrap; } }
+  @media (max-width: 820px) { .hero.tok { padding: 14px var(--gut) 12px; } .hero.tok > :is(h1, .now), .market > .facts.lead { display: none; } }
 </style>
