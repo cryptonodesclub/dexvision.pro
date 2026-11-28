@@ -27,7 +27,7 @@ export function digest(holders: readonly Holder[]): { contracts: number; top10: 
 export function createHolders(engine: Engine, money: Money, path: string, symbol: string, onAnalyze: () => void) {
   const go = $<HTMLButtonElement>('h-go'), says = $('h-says'), bar = $('h-bar'), tip = document.createElement('div');
   tip.className = 'tooltip'; tip.hidden = true; document.body.append(tip);
-  let set: HolderSet | null = null, sky: Sky | null = null, busy = false, all = false, owner: string | null = null, unitPrice: number | null = null;
+  let set: HolderSet | null = null, sky: Sky | null = null, busy = false, tried = false, all = false, owner: string | null = null, unitPrice: number | null = null;
   let linked = new Map<string, number>();
   /** The rank stays the holder's place by share, whatever the table is sorted by. */
   const BY: Keys<{ h: Holder; rank: number }> = { rank: (x) => x.rank, holder: (x) => label(x.h), type: (x) => TYPE[x.h.kind] || null, share: (x) => x.h.share, amount: (x) => x.h.amount, value: (x) => x.h.amount, links: (x) => (x.h.kind === 'contract' ? null : linked.get(x.h.address) ?? null) };
@@ -74,7 +74,7 @@ export function createHolders(engine: Engine, money: Money, path: string, symbol
 
   async function analyze(): Promise<void> {
     if (busy) return;
-    onAnalyze();
+    tried = true; onAnalyze();
     busy = true; go.disabled = true; go.textContent = 'Analyzing'; say(`Reading every transfer of ${symbol}`); bar.hidden = false; bar.style.setProperty('--p', '0');
     try {
       const s = await engine.holders(path, (p) => { bar.style.setProperty('--p', p.toFixed(3)); if (p >= 1) say('Checking the result against the contract'); });
@@ -107,5 +107,7 @@ export function createHolders(engine: Engine, money: Money, path: string, symbol
     /** Prices move on their own: only the value column follows. */
     setPrice(p: number | null): void { if (p !== unitPrice) { unitPrice = p; table(); } },
     redraw: table,
+    /** The tab was opened: the first time, read the holders without waiting for the button. */
+    open(): void { if (!tried) void analyze(); },
   };
 }

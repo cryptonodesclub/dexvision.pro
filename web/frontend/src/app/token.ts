@@ -194,7 +194,7 @@ function showTab(t: HTMLButtonElement, focus = false) {
     $(x.getAttribute('aria-controls')!).hidden = !on;
   }
   $('trades-of').hidden = t.id === 'tab-holders';
-  if (t.id === 'tab-holders') { people?.redraw(); backing?.redraw(); } // a hidden canvas has no size to draw at
+  if (t.id === 'tab-holders') { people?.open(); people?.redraw(); backing?.redraw(); } // a hidden canvas has no size to draw at
   if (t.id === 'tab-top') traders?.top();
   if (focus) t.focus();
 }
