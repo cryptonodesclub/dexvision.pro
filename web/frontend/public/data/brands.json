@@ -1,12 +1,48 @@
 {
-  "mainnet": {},
+  "mainnet": {
+    "gno.land/r/gnoswap/gns.GNS": {
+      "logo": "/brands/gns-logo.svg",
+      "links": [
+        {
+          "label": "Website",
+          "url": "https://gnoswap.io"
+        },
+        {
+          "label": "X",
+          "url": "https://twitter.com/gnoswaplabs"
+        },
+        {
+          "label": "Discord",
+          "url": "https://discord.gg/u4bdGHStb2"
+        },
+        {
+          "label": "Docs",
+          "url": "https://docs.gnoswap.io"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/gnoswap-labs/gnoswap"
+        },
+        {
+          "label": "Medium",
+          "url": "https://medium.com/@gnoswaplabs"
+        }
+      ]
+    }
+  },
   "onyx": {
     "gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv.DXV": {
       "logo": "/brands/dxv-logo.png",
       "banner": "/brands/dxv-banner.jpg",
       "links": [
-        { "label": "Website", "url": "https://dexvision.pro" },
-        { "label": "GitHub", "url": "https://github.com/cryptonodesclub/dexvision.pro" }
+        {
+          "label": "Website",
+          "url": "https://dexvision.pro"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/cryptonodesclub/dexvision.pro"
+        }
       ]
     }
   }
