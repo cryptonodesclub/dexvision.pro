@@ -93,6 +93,7 @@ h1 i { will-change: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 @media (max-width: 1180px) { header { gap: 16px; } .block:not(.usd) b { display: none; } }
+.tlogo { flex: none; width: 20px; height: 20px; object-fit: cover; border-radius: 22%; align-self: center; margin-right: 8px; vertical-align: -4px; } .ticker .tlogo { width: 16px; height: 16px; margin-right: 0; vertical-align: -2px; }
 /* Home: the day's top gainers, one line under the header that scrolls sideways */
 .ticker { position: relative; z-index: 4; display: flex; align-items: center; gap: 18px; margin: 0 var(--gut); padding: 10px 0; border-block: 1px solid var(--rule, #2a2a2a); font: 500 13px/1 var(--data); white-space: nowrap; }
 .tk-head { flex: none; color: var(--ember); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }

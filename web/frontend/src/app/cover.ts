@@ -13,6 +13,8 @@ import { sortable, sortBy, type Keys } from './sort.ts';
 import { usdBox } from './usd.ts';
 import { walletButton } from './walletbutton.ts';
 import { networkSwitch } from './netswitch.ts';
+import { loadBrands } from './brands.ts';
+import type { Brands } from '../core/brands.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const rowId = (r: { token: { path: string } }) => 'row-' + r.token.path.replace(/[^A-Za-z0-9]/g, '-');
@@ -60,16 +62,20 @@ const order = sortable(document.querySelector('#market table')!, () => render())
 
 function cells(r: Row, now: number, moved: string): string {
   const path = r.token.path, at = path.lastIndexOf('.'), t = tone(r.change);
-  return `<th scope="row" class="l"><span class="pair"><a class="open" href="${esc(tokenUrl(path))}"><b>${esc(r.token.symbol)}</b></a><s>${esc(symbolOf(r.quote))}</s><em>${r.feePct}%</em></span><a href="https://${esc(path.slice(0, at))}" class="realm" title="${esc(path)}">${esc(shortRealm(r.token.realm))}</a></th>
+  return `<th scope="row" class="l"><span class="pair">${logo(path)}<a class="open" href="${esc(tokenUrl(path))}"><b>${esc(r.token.symbol)}</b></a><s>${esc(symbolOf(r.quote))}</s><em>${r.feePct}%</em></span><a href="https://${esc(path.slice(0, at))}" class="realm" title="${esc(path)}">${esc(shortRealm(r.token.realm))}</a></th>
     <td class="p ${moved}"${money.attrs(r.price, 'price')}>${money.text(r.price, 'price')}</td><td class="l sp">${spectrum(r.change)}</td><td class="c ${t}">${pct(r.change)}</td>
     <td${money.attrs(r.volume, 'amount')}>${money.text(r.volume, 'amount')}</td><td${money.attrs(r.depth, 'amount')}>${money.text(r.depth, 'amount')}</td><td${money.attrs(r.marketCap, 'amount')}>${money.text(r.marketCap, 'amount')}</td><td>${count(r.trades)}${r.partial ? '+' : ''}</td><td>${count(r.accounts)}</td><td class="l"><span class="venue">${esc(r.venue)}${r.stage ? `<small>${esc(r.stage)}</small>` : ''}</span></td><td>${age(r.created, now)}</td>`;
 }
 
+/** Logos teams listed on DexVision; the list is painted again once they arrive. */
+let brands: Brands = new Map();
+void loadBrands().then((b) => { brands = b; if (b.size) render(); });
+const logo = (path: string) => { const src = brands.get(path)?.logo; return src ? `<img class="tlogo" src="${esc(src)}" alt="" width="20" height="20" loading="lazy" decoding="async" />` : ''; };
 const DAY = 864e5, TICKER = 10;
 /** The strip under the header: the tokens that rose most in the last 24 hours, whatever the list shows. */
 function ticker(o: Overview, reading: boolean) {
   const up = pick(o.rows, 'gainers').slice(0, TICKER);
-  $('tk').innerHTML = up.length ? up.map((r, i) => `<li><a href="${esc(tokenUrl(r.token.path))}"><span class="tk-n">#${i + 1}</span><b>${esc(r.token.symbol)}</b><span class="up">${pct(r.change)}</span><small${money.attrs(r.volume, 'amount')}>vol ${money.text(r.volume, 'amount')}${money.unit() === 'GNOT' ? ' GNOT' : ''}</small></a></li>`).join('')
+  $('tk').innerHTML = up.length ? up.map((r, i) => `<li><a href="${esc(tokenUrl(r.token.path))}"><span class="tk-n">#${i + 1}</span>${logo(r.token.path)}<b>${esc(r.token.symbol)}</b><span class="up">${pct(r.change)}</span><small${money.attrs(r.volume, 'amount')}>vol ${money.text(r.volume, 'amount')}${money.unit() === 'GNOT' ? ' GNOT' : ''}</small></a></li>`).join('')
     : `<li class="tk-wait">${reading ? 'Reading the last 24 hours of trades' : 'No token is up in the last 24 hours.'}</li>`;
 }
 

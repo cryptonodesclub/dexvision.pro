@@ -1,0 +1,13 @@
+{
+  "mainnet": {},
+  "onyx": {
+    "gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv.DXV": {
+      "logo": "/brands/dxv-logo.png",
+      "banner": "/brands/dxv-banner.jpg",
+      "links": [
+        { "label": "Website", "url": "https://dexvision.pro" },
+        { "label": "GitHub", "url": "https://github.com/cryptonodesclub/dexvision.pro" }
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { HISTORY } from '../src/core/venues/index.ts';
 import golden from '../../../services/history/testdata/small.json';
 import { WUGNOT } from '../src/core/config.ts';
 import { createEngine } from '../src/core/engine.ts';
+import { parseBrands } from '../src/core/brands.ts';
 import { books, outcome, pnlOf, ranking, since, tierOf, tierRange, TIERS } from '../src/core/traders.ts';
 import { BY, Indexer, IndexerError, signer, TAIL, TX, type ChainEvent, type EventFilter } from '../src/core/indexer.ts';
 import { mapPool, postJson } from '../src/core/net.ts';
@@ -1055,5 +1056,24 @@ describe('trader books', () => {
   it('names sizes by decades of GNOT', () => {
     expect([0, 99, 100, 999, 1_000, 10_000, 99_999, 100_000, 5e6].map((v) => tierOf(v).name)).toEqual(['Shrimp', 'Shrimp', 'Fish', 'Fish', 'Dolphin', 'Shark', 'Shark', 'Whale', 'Whale']);
     expect(TIERS.map(tierRange)).toEqual(['under 100 GNOT', '100–1K GNOT', '1K–10K GNOT', '10K–100K GNOT', '100K+ GNOT']);
+  });
+});
+
+describe('token brands', () => {
+  const T = 'gno.land/r/g1abc/dxv.DXV';
+  it('reads the brands of one chain', () => {
+    const b = parseBrands({ onyx: { [T]: { logo: '/brands/dxv-logo.png', banner: 'https://cdn.example.com/b.jpg', links: [{ label: 'Website', url: 'https://dexvision.pro' }] } }, mainnet: {} }, 'onyx');
+    expect(b.get(T)).toEqual({ logo: '/brands/dxv-logo.png', banner: 'https://cdn.example.com/b.jpg', links: [{ label: 'Website', url: 'https://dexvision.pro' }] });
+    expect(parseBrands({ onyx: { [T]: { logo: '/brands/a.png' } } }, 'mainnet').size).toBe(0);
+  });
+  it('leaves out what does not fit', () => {
+    const b = parseBrands({ onyx: {
+      [T]: { logo: 'javascript:alert(1)', banner: '/brands/../x.png', links: [{ label: 'X', url: 'http://x.com/a' }, { label: '', url: 'https://a.b' }, { label: 'GitHub', url: 'https://github.com/x' }, 'nope'] },
+      'not a path': { logo: '/brands/a.png' },
+      'gno.land/r/g1abc/empty.E': { links: [] },
+    } }, 'onyx');
+    expect([...b.keys()]).toEqual([T]);
+    expect(b.get(T)).toEqual({ logo: null, banner: null, links: [{ label: 'GitHub', url: 'https://github.com/x' }] });
+    expect(parseBrands(null, 'onyx').size).toBe(0); expect(parseBrands({ onyx: 'x' }, 'onyx').size).toBe(0);
   });
 });

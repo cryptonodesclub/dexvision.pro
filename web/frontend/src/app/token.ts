@@ -18,6 +18,8 @@ import { createProfile } from './profile.ts';
 import { createTraders } from './trader.ts';
 import { tierRange } from '../core/traders.ts';
 import { createWallet } from './wallet.ts';
+import { loadBrands } from './brands.ts';
+import type { Brand } from '../core/brands.ts';
 import { usdBox } from './usd.ts';
 import { walletButton } from './walletbutton.ts';
 import { sortable, sortBy, type Keys } from './sort.ts';
@@ -41,6 +43,16 @@ const symbol = path ? path.slice(path.lastIndexOf('.') + 1) : bare ? bare.slice(
 const h1 = document.querySelector('h1')!;
 h1.setAttribute('aria-label', symbol); h1.style.setProperty('--n', String(Math.max(4, symbol.length)));
 h1.innerHTML = `<span>${esc(symbol)}</span>`;
+if (path) void loadBrands().then((all) => showBrand(all.get(path)));
+/** The logo, header image and links the team listed on DexVision (core/brands.ts). */
+function showBrand(b: Brand | undefined) {
+  if (!b) return;
+  if (b.banner) { $<HTMLImageElement>('brand-banner-img').src = b.banner; $('brand-banner').hidden = false; }
+  if (b.logo) { h1.classList.add('has-logo'); h1.insertAdjacentHTML('afterbegin', `<img class="brand-logo" src="${esc(b.logo)}" alt="" decoding="async" />`); }
+  const ul = $('brand-links');
+  ul.innerHTML = b.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(l.label)}</a></li>`).join('');
+  ul.hidden = !b.links.length;
+}
 createStage((scene) => {
   const narrow = innerWidth < 820, n = narrow ? narrowHole() : null, r = n ? n.r : Math.min(innerWidth * 0.13, 190);
   const x = n ? n.x : innerWidth * 0.74, y = n ? n.y : 96 + r;
