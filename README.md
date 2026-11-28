@@ -19,7 +19,7 @@ For the Gnome Tavern hackathon it adds **`tokeninfo`**, a realm that answers the
 | **Token page** | Price, 1m to 1d candles, depth, market cap, supply, every market it trades in, the latest trades, and the contract source. |
 | **Holders** | Balances rebuilt from every transfer since genesis and checked against the contract, drawn as a map of who sent tokens to whom. |
 | **Liquidity** | Who can withdraw each Gnoswap position, staked ones included. |
-| **Trade** | Buy and sell in one transaction signed with Adena, dry-run on a node first so the fee, deposit and price impact are known before signing. Live on onyx-1; on mainnet it opens after a real-signature test. |
+| **Trade** | Buy and sell in one transaction signed with Adena, dry-run on a node first so the fee, deposit and price impact are known before signing. Live on mainnet and onyx-1. |
 | **Token profile** | The token's on-chain description, logo and links, with who published them. If your wallet owns the token, you can edit them from the page. |
 | **Two chains** | The Onyx testnet (`onyx-1`, the default) and mainnet (`gnoland-1`), one click apart in the header. |
 

@@ -12,14 +12,14 @@ export interface Network {
   seeded: boolean;
   /** Gnomi launchpads run here. */
   gnomi: boolean;
-  /** The trade panel is on. Off on mainnet until a real Adena signature has been tested. */
+  /** The trade panel is on. */
   trading: boolean;
 }
 
 export const NETWORKS: Record<Network['id'], Network> = {
   mainnet: {
     id: 'mainnet', chainId: 'gnoland-1', rpc: 'https://rpc.gno.land:443', indexer: 'https://indexer.gno.land/graphql/query',
-    gnoweb: 'https://gno.land', tokeninfo: '', seeded: true, gnomi: true, trading: false,
+    gnoweb: 'https://gno.land', tokeninfo: '', seeded: true, gnomi: true, trading: true,
   },
   onyx: {
     id: 'onyx', chainId: 'onyx-1', rpc: 'https://rpc.onyx.testnets.gno.land:443', indexer: 'https://indexer.onyx.testnets.gno.land/graphql/query',
