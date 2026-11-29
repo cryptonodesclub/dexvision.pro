@@ -42,6 +42,8 @@ if (path === WUGNOT || (bare && WUGNOT.startsWith(`${bare}.`))) problem = 'GNOT 
 /* ---- head ---- */
 const symbol = path ? path.slice(path.lastIndexOf('.') + 1) : bare ? bare.slice(bare.lastIndexOf('/') + 1) : 'Lost';
 const h1 = document.querySelector('h1')!;
+/** A prerendered token page's own title (it names a canonical address); the live price goes in front of it. */
+const SEO_TITLE = document.querySelector('link[rel="canonical"]') ? document.title : '';
 h1.setAttribute('aria-label', symbol); h1.style.setProperty('--n', String(Math.max(4, symbol.length)));
 h1.innerHTML = `<span>${esc(symbol)}</span>`;
 if (path) void loadBrands().then((all) => showBrand(all.get(path)));
@@ -123,7 +125,7 @@ function render() {
   if (lastPrice !== null && row.price !== null && row.price !== lastPrice) { px.className = ''; void px.offsetWidth; px.className = row.price > lastPrice ? 'fu' : 'fd'; }
   lastPrice = row.price;
   $('chg').textContent = pct(row.change); $('chg').className = 'c ' + tone(row.change); $('spec').innerHTML = spectrum(row.change);
-  document.title = `${symbol} ${money.text(row.price, 'price')}${money.unit() === 'GNOT' ? ' GNOT' : ''}, DexVision`;
+  document.title = `${symbol} ${money.text(row.price, 'price')}${money.unit() === 'GNOT' ? ' GNOT' : ''}${SEO_TITLE ? ` · ${SEO_TITLE}` : ', DexVision'}`;
   const fact = (id: string, v: string) => { $(id).textContent = v; };
   const cash = (id: string, v: number | null) => money.set($(id), v, 'amount'), u = money.unit();
   cash('f-vol', row.volume); $('k-vol').textContent = `${w} volume, ${u}`; $('k-dep').textContent = `Depth, ${u}`; $('k-cap').textContent = `Market cap, ${u}`; fact('f-tr', count(row.trades) + (row.partial ? '+' : '')); $('k-tr').textContent = `${w} trades`;

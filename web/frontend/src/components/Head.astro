@@ -2,8 +2,11 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/martian-mono/standard.css';
 import '../styles/horizon.css';
-/** `canonical`: only for a page with one address. The token page serves many, so it names none. */
-const { title, description, canonical, share = title } = Astro.props as { title: string; description: string; canonical?: string; share?: string };
+/**
+ * `canonical`: only for a page with one address. The catch-all token page serves many, so it names none and
+ * asks not to be indexed (`noindex`). `data`: structured data for search engines (schema.org JSON-LD).
+ */
+const { title, description, canonical, share = title, noindex = false, data } = Astro.props as { title: string; description: string; canonical?: string; share?: string; noindex?: boolean; data?: object };
 const abs = (p: string) => new URL(p, Astro.site).href;
 ---
 <meta charset="utf-8" />
@@ -11,13 +14,15 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="theme-color" content="#090909" />
+{noindex && <meta name="robots" content="noindex" />}
 <script is:inline>
   // The chain this page reads, as pickNetwork() in core/config.ts decides it, set before the first paint
   // so the testnet's coral accent never flashes blue.
   (function () {
     var ok = function (s) { return s === 'mainnet' || s === 'onyx'; }, asked = new URLSearchParams(location.search).get('network'), saved = null;
+    var html = document.documentElement, own = html.dataset.defaultNet; // a token page names the chain its token trades on
     try { saved = localStorage.getItem('dexvision:network'); } catch (e) { /* storage blocked */ }
-    document.documentElement.dataset.net = ok(asked) ? asked : ok(saved) ? saved : 'onyx';
+    html.dataset.net = ok(asked) ? asked : ok(saved) ? saved : ok(own) ? own : 'onyx';
   })();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -32,5 +37,9 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="DexVision: Watch price bend. Live token prices, charts and trading on gno.land" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={share} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={abs('/og.jpg')} />
 {canonical && <link rel="canonical" href={abs(canonical)} />}
 {canonical && <meta property="og:url" content={abs(canonical)} />}
+{data && <script type="application/ld+json" set:html={JSON.stringify(data)} />}

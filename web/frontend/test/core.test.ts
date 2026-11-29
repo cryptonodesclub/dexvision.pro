@@ -866,7 +866,7 @@ describe('token addresses', () => {
   const at = (u: string) => { const x = new URL('https://dexvision.pro' + u); return pathFromLocation(x); };
   it('round-trips every kind of token path', () => {
     for (const p of [GNS, GNOMIC, 'gno.land/r/demo/defi/grc20factory.PERUN', `${PAD}.GNOMI`]) { const r = parseRealm(at(tokenUrl(p))!); expect(`${r.realm}.${r.symbol}`).toBe(p); }
-    expect(tokenUrl(GNS)).toBe('/token/r/gnoswap/gns.GNS');
+    expect(tokenUrl(GNS)).toBe('/token/r/gnoswap/gns.GNS/');
   });
   it('accepts a bare realm, a trailing slash, and older links', () => {
     expect(parseRealm(at('/token/r/gnoswap/gns')!)).toEqual({ realm: 'gno.land/r/gnoswap/gns' });

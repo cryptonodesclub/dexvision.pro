@@ -35,7 +35,8 @@ const isId = (s: string | null | undefined): s is Network['id'] => s === 'mainne
 const FIRST_VISIT: Network['id'] = 'onyx';
 
 /**
- * The chain this page reads: `?network=…` in the address (remembered), else the last choice, else FIRST_VISIT.
+ * The chain this page reads: `?network=…` in the address (remembered), else the last choice, else the chain the page
+ * names (`<html data-default-net>`, on prerendered token pages), else FIRST_VISIT.
  * Outside a browser (the CLI tools and tests) it is DEXVISION_NETWORK, else mainnet.
  */
 export function pickNetwork(): Network {
@@ -49,7 +50,8 @@ export function pickNetwork(): Network {
     const saved = localStorage.getItem(PREF);
     if (isId(saved)) return NETWORKS[saved];
   } catch { /* storage blocked: the address alone decides */ }
-  return NETWORKS[isId(asked) ? asked : FIRST_VISIT];
+  const own = document.documentElement.dataset['defaultNet']; // a token page names the chain its token trades on
+  return NETWORKS[isId(asked) ? asked : isId(own) ? own : FIRST_VISIT];
 }
 
 export const NETWORK = pickNetwork();

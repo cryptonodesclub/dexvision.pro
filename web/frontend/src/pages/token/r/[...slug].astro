@@ -1,0 +1,14 @@
+---
+import TokenPage from '../../../components/TokenPage.astro';
+import { indexed, type Indexed } from '../../../data/indexed.ts';
+
+/** One page per listed token (src/data/indexed.json), so each has its own address, title and description. */
+export function getStaticPaths() {
+  return indexed.map((t) => ({ params: { slug: t.path.replace(/^gno\.land\/r\//, '') }, props: { t } }));
+}
+const { t } = Astro.props as { t: Indexed };
+const who = t.name ? `${t.symbol} (${t.name})` : t.symbol, chain = t.net === 'mainnet' ? 'gno.land' : 'the gno.land testnet';
+const title = `${who} price, chart and trades on ${t.net === 'mainnet' ? 'gno.land' : 'gno.land testnet'} | DexVision`;
+const description = `${who} live price in USD and GNOT, price chart, recent trades, top traders and holders on ${chain}, read straight from the chain.`;
+---
+<TokenPage title={title} share={`${t.symbol} on DexVision`} description={description} canonical={t.url} net={t.net} symbol={t.symbol} index />

@@ -1,9 +1,10 @@
 /** gno.land/r/gnoswap/gns.GNS lives at /token/r/gnoswap/gns.GNS */
-export const tokenUrl = (path: string) => '/token' + path.replace(/^gno\.land/, '');
+/** A token's page. The trailing slash is the address GitHub Pages serves a prerendered page at without a redirect. */
+export const tokenUrl = (path: string) => '/token' + path.replace(/^gno\.land/, '') + '/';
 /** The token or realm an address points at: /token/r/…, or the older /token/?t=/r/…. Null if neither. */
 export function pathFromLocation(l: { pathname: string; search: string }): string | null {
   if (!l.pathname.startsWith('/token/r/')) return new URLSearchParams(l.search).get('t');
-  try { return decodeURIComponent(l.pathname.slice('/token'.length)); } catch { return null; }
+  try { return decodeURIComponent(l.pathname.slice('/token'.length).replace(/\/+$/, '')); } catch { return null; }
 }
 import { NETWORK } from '../core/config.ts';
 

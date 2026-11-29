@@ -30,7 +30,7 @@ jobs:
           mkdir _site
           cp -r wwwroot/. _site/
           # Pages has no rewrites: unknown paths such as /token/r/gnoswap/gns.GNS get the token page
-          cp _site/token/index.html _site/404.html
+          cp _site/token/index.html _site/404.html  # asks not to be indexed (noindex)
           echo dexvision.pro > _site/CNAME
           touch _site/.nojekyll
       - uses: actions/configure-pages@v6
