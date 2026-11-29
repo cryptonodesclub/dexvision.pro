@@ -144,4 +144,12 @@ cd realm/demotoken && gno test -v .
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 CryptoNodesClub.
+
+DexVision is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). If you run a modified version for others to use, including as a website, you must offer them its complete source code under the same license.
+
+Versions published before 29 November 2026 were released under the MIT license and stay available under it.
+
+## Trademark
+
+"DexVision", the DexVision logo and the dexvision.pro domain are trademarks of CryptoNodesClub and are not covered by the license above. You may say that your work is based on DexVision, but you may not name or brand a fork, a copy or a service "DexVision", or use the logo, in a way that suggests it is ours or endorsed by us.

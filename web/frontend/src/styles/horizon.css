@@ -144,3 +144,6 @@ h1 i { will-change: auto; }
 ::-webkit-scrollbar-thumb:hover { background: #7cc6f1; } ::-webkit-scrollbar-thumb:active { background: #a9daf6; }
 ::-webkit-scrollbar-button { display: none; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-color: var(--blue) #111; } }
+
+/* footer notes: license, credits */
+.credit { color: var(--ash); font-size: 11px; } .credit a { color: inherit; }
