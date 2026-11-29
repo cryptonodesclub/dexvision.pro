@@ -369,6 +369,7 @@ describe('overview', () => {
   it('adds the move of the unit of account to the change', () => {
     const a = act(new Map([['ag', { seed: 1, fills: [{ height: 1, price: 2, amount0: 4, amount1: 6, buy: true }] }]]), [[1, now - H]]);
     expect(summarize(snap([AG]), a, 24 * H, now, () => 1.1).rows[0]!.change).toBeCloseTo(120); // 2x in GNOT, GNOT +10% in dollars
+    expect(summarize(snap([AG]), a, 24 * H, now, () => 1.1).rows[0]!.own).toBeCloseTo(100);
     expect(summarize(snap([AG]), a, 24 * H, now).rows[0]!.change).toBeCloseTo(100);
   });
   it('counts each account that traded once', () => {
@@ -389,9 +390,15 @@ describe('overview', () => {
     expect(summarize(snap([AG]), a, 24 * H, now).rows[0]).toMatchObject({ change: null, volume: 2 });
   });
   it('sorts and filters the tabs', () => {
-    const r = (s: string, o: Partial<Row>): Row => ({ token: tok(`gno.land/r/t/${s}.${s.toUpperCase()}`), price: 1, depth: 1, venue: '', feePct: 1, quote: WUGNOT, marketCap: null, accounts: null, created: null, change: null, volume: null, trades: null, traders: null, partial: false, markets: [], venues: ['Gnoswap'], ...o });
+    const r = (s: string, o: Partial<Row>): Row => ({ token: tok(`gno.land/r/t/${s}.${s.toUpperCase()}`), price: 1, depth: 1, venue: '', feePct: 1, quote: WUGNOT, marketCap: null, accounts: null, created: null, change: null, own: o.own !== undefined ? o.own : o.change ?? null, volume: null, trades: null, traders: null, partial: false, markets: [], venues: ['Gnoswap'], ...o });
     const rows = [r('a', { change: 5, volume: 10, trades: 1, created: 1 }), r('b', { change: -3, volume: 90, trades: 2, created: 3 }), r('c', { change: 0.001, volume: 0, trades: 0, depth: 99 }), r('d', {})];
     const ids = (...x: Parameters<typeof pick>) => pick(...x).map((y) => y.token.symbol).join('');
+    // GNOT up 15% against the dollar: every change is up, but only A rose on its own; B fell on its own but not in dollars
+    const upDay = [r('a', { change: 20, own: 4 }), r('b', { change: 12, own: -3 }), r('c', { change: 15, own: 0 })];
+    expect([ids(upDay, 'gainers'), ids(upDay, 'losers')]).toEqual(['A', '']);
+    // GNOT down 15%: D rose on its own but fell in dollars, so it is no gainer; E fell both ways
+    const downDay = [r('d', { change: -11, own: 4 }), r('e', { change: -18, own: -3 })];
+    expect([ids(downDay, 'gainers'), ids(downDay, 'losers')]).toEqual(['', 'E']);
     expect([ids(rows, 'trending'), ids(rows, 'gainers'), ids(rows, 'losers'), ids(rows, 'new').slice(0, 2), ids(rows, 'volume')]).toEqual(['BACD', 'A', 'B', 'BA', 'BACD']);
     expect(ids(rows, 'trending', ' https://gno.land/r/t/C ')).toBe('C');
     rows[1]!.venues = ['Gnoswap', 'Gnomi']; rows[3]!.venues = ['Gnomi'];
