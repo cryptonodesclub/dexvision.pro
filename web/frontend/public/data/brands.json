@@ -3,6 +3,7 @@
     "gno.land/r/gnoswap/gns.GNS": {
       "name": "Gnoswap",
       "logo": "/brands/gns-logo.svg",
+      "banner": "/brands/gns-banner-test.jpg",
       "links": [
         {
           "label": "Website",
