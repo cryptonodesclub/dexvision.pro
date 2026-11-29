@@ -3,6 +3,7 @@ import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import Units from '../components/Units.astro';
 import Spectra from '../components/Spectra.astro';
+import Ticker from '../components/Ticker.astro';
 
 const tabs = [['trending', 'Trending'], ['gainers', 'Gainers'], ['losers', 'Losers'], ['new', 'New'], ['volume', 'Top volume']];
 const wins = [['3600000', '1H'], ['21600000', '6H'], ['86400000', '24H'], ['604800000', '7D']];
@@ -22,7 +23,7 @@ const data = {
 <body>
   <canvas id="hole" aria-hidden="true"></canvas>
   <Header filter />
-  <nav class="ticker" aria-label="Top gainers of the last 24 hours"><span class="tk-head" id="tk-head">24H top gainers</span><ol id="tk"><li class="tk-wait">Reading the chain</li></ol></nav>
+  <Ticker />
 
   <main id="top">
     <section class="hero">

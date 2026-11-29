@@ -20,7 +20,8 @@ import { createTraders } from './trader.ts';
 import { tierRange } from '../core/traders.ts';
 import { createWallet } from './wallet.ts';
 import { loadBrands } from './brands.ts';
-import type { Brand } from '../core/brands.ts';
+import type { Brand, Brands } from '../core/brands.ts';
+import { createTicker } from './ticker.ts';
 import { usdBox } from './usd.ts';
 import { walletButton } from './walletbutton.ts';
 import { sortable, sortBy, type Keys } from './sort.ts';
@@ -94,10 +95,17 @@ const money = createMoney();
 /* ---- search: every token, from the home page's saved list or read once from the chain ---- */
 let everyToken: Promise<readonly Row[]> | null = null;
 const tokensToSearch = (): Promise<readonly Row[]> => (everyToken ??= (async () => {
-  const s = savedList() ?? await engine.snapshot();
+  const s = every?.snap ?? savedList() ?? await engine.snapshot();
   return summarize(s, null, 864e5, Date.now()).rows;
 })().catch(() => { everyToken = null; return []; }));
 const search = searchKeys(), hints = suggest(search, tokensToSearch, money, loadBrands());
+/* ---- the day's top gainers under the header: every token, read after this token's own data has a head start ---- */
+let every: FeedState | null = null, everyFeed: ReturnType<typeof createFeed> | null = null, brandsAll: Brands = new Map();
+void loadBrands().then((b) => { brandsAll = b; paintStrip(); });
+const strip = createTicker(money, () => brandsAll, () => everyFeed?.cover(WEEK));
+function paintStrip() { if (every?.snap) strip(every.snap, every.activity, Date.now()); }
+money.watch(paintStrip);
+setTimeout(() => { everyFeed = createFeed(engine, (s) => { every = s; paintStrip(); }); }, 1500);
 search.form!.addEventListener('submit', (e) => { const c = hints.chosen(); if (c) { e.preventDefault(); location.href = tokenUrl(c.token.path); } });
 /* ---- state ---- */
 const view = { win: 864e5, market: params.get('m') ?? '', all: false };

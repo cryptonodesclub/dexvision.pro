@@ -3,6 +3,7 @@ import Head from './Head.astro';
 import Header from './Header.astro';
 import Units from './Units.astro';
 import Spectra from './Spectra.astro';
+import Ticker from './Ticker.astro';
 /**
  * The token page. `src/pages/token.astro` serves it for any token (the 404 page too); `src/pages/token/r/[...slug].astro`
  * prerenders it for the tokens in src/data/indexed.json, with their own title, address and chain, so search engines index them.
@@ -19,6 +20,7 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
 <body>
   <canvas id="hole" aria-hidden="true"></canvas>
   <Header />
+  <Ticker />
   <main id="top">
     <section class="hero tok">
       <p class="back"><a href="/">All tokens</a></p>

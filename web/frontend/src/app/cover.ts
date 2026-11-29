@@ -1,5 +1,5 @@
 import { createEngine } from '../core/engine.ts';
-import { pick, summarize, type Activity, type Overview, type Row, type Snapshot, type Tab } from '../core/overview.ts';
+import { pick, summarize, type Overview, type Row, type Tab } from '../core/overview.ts';
 import { project, type Scene } from '../design/horizon.ts';
 import { createFeed, type FeedState } from './feed.ts';
 import { openStore, wireClear } from './store.ts';
@@ -15,6 +15,7 @@ import { walletButton } from './walletbutton.ts';
 import { networkSwitch } from './netswitch.ts';
 import { loadBrands } from './brands.ts';
 import { suggest } from './suggest.ts';
+import { createTicker } from './ticker.ts';
 import type { Brands } from '../core/brands.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -73,23 +74,8 @@ function cells(r: Row, now: number, moved: string): string {
 let brands: Brands = new Map();
 void loadBrands().then((b) => { brands = b; if (b.size) render(); });
 const logo = (path: string) => { const src = brands.get(path)?.logo; return src ? `<img class="tlogo" src="${esc(src)}" alt="" width="20" height="20" loading="lazy" decoding="async" />` : ''; };
-const DAY = 864e5, WEEK = 7 * DAY, TICKER = 10;
-let askedWeek = false;
-/**
- * The strip under the header, whatever the list shows: the tokens that rose most in the last 24 hours;
- * if none did, in the last 7 days; if none did either, the most traded of the day. The title says which.
- */
-function ticker(snap: Snapshot, activity: Activity | null, day: Overview, now: number) {
-  let head = '24H top gainers', list = pick(day.rows, 'gainers'), up = true;
-  if (!list.length && activity && activity.span >= DAY) {
-    if (activity.span < WEEK) { if (!askedWeek) { askedWeek = true; queueMicrotask(() => feed.cover(WEEK)); } } // read the week once, then look again
-    else if ((list = pick(summarize(snap, activity, WEEK, now).rows, 'gainers')).length) head = '7D top gainers';
-    if (!list.length) { head = '24H most traded'; up = false; list = pick(day.rows, 'volume').filter((r) => (r.volume ?? 0) > 0); }
-  }
-  $('tk-head').textContent = head; $('tk').closest('nav')!.setAttribute('aria-label', head);
-  $('tk').innerHTML = list.length ? list.slice(0, TICKER).map((r, i) => `<li><a href="${esc(tokenUrl(r.token.path))}"><span class="tk-n">#${i + 1}</span>${logo(r.token.path)}<b>${esc(r.token.symbol)}</b><span class="${up ? 'up' : tone(r.change)}">${pct(r.change)}</span><small${money.attrs(r.volume, 'amount')}>vol ${money.text(r.volume, 'amount')}${money.unit() === 'GNOT' ? ' GNOT' : ''}</small></a></li>`).join('')
-    : `<li class="tk-wait">${!activity || activity.span < DAY ? 'Reading the last 24 hours of trades' : 'No token traded in the last 24 hours.'}</li>`;
-}
+const DAY = 864e5, WEEK = 7 * DAY;
+const ticker = createTicker(money, () => brands, () => feed.cover(WEEK));
 
 function render() {
   if (!feedState?.snap) { if (feedState?.error) fail(feedState.error); return; }
@@ -112,7 +98,7 @@ function render() {
   const empty = $('empty'); empty.hidden = rows.length > 0;
   if (!rows.length) empty.textContent = view.venue && !pick(o.rows, 'trending', '', view.venue).length ? `No token trades on ${view.venue} right now.` : view.q.trim() ? 'No token matches that search. Try a symbol or a path such as gno.land/r/gnoswap/gns.' : !activity || activity.span < view.win ? `Reading the last ${w} of trades` : view.tab === 'gainers' ? `No token is up in the last ${w}. Try a longer window.` : `No token is down in the last ${w}. Try a longer window.`;
 
-  ticker(snap, activity, view.win === DAY ? o : summarize(snap, activity, DAY, now), now);
+  ticker(snap, activity, now, view.win === DAY ? o : undefined);
 
   // orbit: whoever trades most, then the deepest
   const top = pick(o.rows, 'volume').slice(0, bodies.length);
