@@ -366,6 +366,12 @@ describe('overview', () => {
     ]);
     expect(detail(snap([AG]), a, 'gno.land/r/t/z.Z', H, now)).toBeNull();
   });
+  it('counts each account that traded once', () => {
+    const f = (height: number, by?: string) => ({ height, price: 2, amount0: 1, amount1: 2, buy: true, ...(by ? { by } : {}) });
+    const a = act(new Map([['ag', { seed: 2, fills: [f(1, 'g1a'), f(2, 'g1a'), f(3, 'g1b'), f(4), f(5, 'g1c')] }]]), [[1, now - H], [2, now - H], [3, now - H], [4, now - H], [5, now - 5 * H]]);
+    expect(summarize(snap([AG]), a, 2 * H, now).rows[0]).toMatchObject({ trades: 4, traders: 2 }); // g1c traded before the window; one fill has no signer
+    expect(summarize(snap([AG]), null, H, now).rows[0]!.traders).toBeNull();
+  });
   it('leaves trades outside the window out', () => {
     const a = act(new Map([['ag', { seed: 1, fills: [{ height: 1, price: 2, amount0: 4, amount1: 6, buy: true }] }]]), [[1, now - 5 * H]]);
     expect(summarize(snap([AG]), a, H, now).rows[0]).toMatchObject({ change: 0, volume: 0, trades: 0 });
@@ -378,7 +384,7 @@ describe('overview', () => {
     expect(summarize(snap([AG]), a, 24 * H, now).rows[0]).toMatchObject({ change: null, volume: 2 });
   });
   it('sorts and filters the tabs', () => {
-    const r = (s: string, o: Partial<Row>): Row => ({ token: tok(`gno.land/r/t/${s}.${s.toUpperCase()}`), price: 1, depth: 1, venue: '', feePct: 1, quote: WUGNOT, marketCap: null, accounts: null, created: null, change: null, volume: null, trades: null, partial: false, markets: [], venues: ['Gnoswap'], ...o });
+    const r = (s: string, o: Partial<Row>): Row => ({ token: tok(`gno.land/r/t/${s}.${s.toUpperCase()}`), price: 1, depth: 1, venue: '', feePct: 1, quote: WUGNOT, marketCap: null, accounts: null, created: null, change: null, volume: null, trades: null, traders: null, partial: false, markets: [], venues: ['Gnoswap'], ...o });
     const rows = [r('a', { change: 5, volume: 10, trades: 1, created: 1 }), r('b', { change: -3, volume: 90, trades: 2, created: 3 }), r('c', { change: 0.001, volume: 0, trades: 0, depth: 99 }), r('d', {})];
     const ids = (...x: Parameters<typeof pick>) => pick(...x).map((y) => y.token.symbol).join('');
     expect([ids(rows, 'trending'), ids(rows, 'gainers'), ids(rows, 'losers'), ids(rows, 'new').slice(0, 2), ids(rows, 'volume')]).toEqual(['BACD', 'A', 'B', 'BA', 'BACD']);

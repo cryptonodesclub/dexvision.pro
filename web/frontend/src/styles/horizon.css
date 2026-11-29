@@ -147,3 +147,6 @@ h1 i { will-change: auto; }
 
 /* footer notes: license, credits */
 .credit { color: var(--ash); font-size: 11px; } .credit a { color: inherit; }
+
+/* phones and tablets: the token column stays put while the figures scroll sideways */
+@media (max-width: 820px) { #market table :is(thead th:first-child, th[scope="row"]) { position: sticky; left: 0; z-index: 1; background: var(--void); box-shadow: 1px 0 0 var(--rule); } }

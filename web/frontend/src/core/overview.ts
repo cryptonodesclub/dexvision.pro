@@ -15,6 +15,7 @@ export interface Row {
   change: number | null; // percent over the window; null when the price then is unknown
   volume: number | null; // GNOT
   trades: number | null; partial: boolean;
+  traders: number | null; // distinct accounts that signed a trade in the window
   markets: string[];
   venues: string[]; // every market this token trades in, by label
 }
@@ -62,6 +63,7 @@ export function summarize(s: Snapshot, a: Activity | null, window: number, now: 
       marketCap: q && sup ? sup.supply * q.price : null, accounts: sup?.accounts ?? null, created: born.length ? Math.min(...born) : null,
       change: q && then ? (q.price / then - 1) * 100 : null,
       volume: known ? mine.reduce((n, m) => n + value(m), 0) : null, trades: known ? mine.reduce((n, m) => n + inWindow(m).length, 0) : null,
+      traders: known ? new Set(mine.flatMap((m) => inWindow(m).flatMap((f) => (f.by ? [f.by] : [])))).size : null,
       partial: mine.some((m) => usable?.fills.get(m.key)?.partial), markets: mine.map((m) => m.key),
       venues: [...new Set(mine.map((m) => m.venue))],
     };

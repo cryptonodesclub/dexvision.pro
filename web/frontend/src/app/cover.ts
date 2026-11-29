@@ -6,7 +6,7 @@ import { openStore, wireClear } from './store.ts';
 import { age, count, esc, pct } from './format.ts';
 import { createMoney } from './money.ts';
 import { shortRealm, symbolOf, tokenUrl } from './links.ts';
-import { spectrum, tone } from './spectrum.ts';
+import { tone } from './spectrum.ts';
 import { createStage, narrowHole, searchKeys } from './stage.ts';
 import { createWallet } from './wallet.ts';
 import { sortable, sortBy, type Keys } from './sort.ts';
@@ -57,17 +57,23 @@ const view = { tab: 'trending' as Tab, win: 864e5, q: '', venue: params.get('mar
 let feedState: FeedState | null = null, last = new Map<string, number>();
 
 /** Clicking a header sorts the list; the tab still decides which tokens are in it. */
+/** The change over each fixed window, per token, for the 5M / 1H / 6H / 24H columns (filled on every render). */
+const CHG = [['c5m', 3e5], ['c1h', 36e5], ['c6h', 216e5], ['c24h', 864e5]] as const;
+let changes = new Map<string, Map<string, number | null>>();
+const chg = (k: string) => (r: Row) => changes.get(k)?.get(r.token.path) ?? null;
 const BY: Keys<Row> = {
   token: (r) => r.token.symbol, price: (r) => r.price, change: (r) => r.change, volume: (r) => r.volume, depth: (r) => r.depth,
-  cap: (r) => r.marketCap, trades: (r) => r.trades, accounts: (r) => r.accounts, market: (r) => r.venue, age: (r) => (r.created === null ? null : -r.created),
+  cap: (r) => r.marketCap, trades: (r) => r.trades, traders: (r) => r.traders, age: (r) => (r.created === null ? null : -r.created),
+  ...Object.fromEntries(CHG.map(([k]) => [k, chg(k)])),
 };
 const order = sortable(document.querySelector('#market table')!, () => render());
 
 function cells(r: Row, now: number, moved: string): string {
-  const path = r.token.path, at = path.lastIndexOf('.'), t = tone(r.change);
+  const path = r.token.path, at = path.lastIndexOf('.');
   return `<th scope="row" class="l"><span class="pair">${logo(path)}<a class="open" href="${esc(tokenUrl(path))}"><b>${esc(r.token.symbol)}</b></a><s>${esc(symbolOf(r.quote))}</s><em>${r.feePct}%</em></span><a href="https://${esc(path.slice(0, at))}" class="realm" title="${esc(path)}">${esc(shortRealm(r.token.realm))}</a></th>
-    <td class="p ${moved}"${money.attrs(r.price, 'price')}>${money.text(r.price, 'price')}</td><td class="l sp">${spectrum(r.change)}</td><td class="c ${t}">${pct(r.change)}</td>
-    <td${money.attrs(r.volume, 'amount')}>${money.text(r.volume, 'amount')}</td><td${money.attrs(r.depth, 'amount')}>${money.text(r.depth, 'amount')}</td><td${money.attrs(r.marketCap, 'amount')}>${money.text(r.marketCap, 'amount')}</td><td>${count(r.trades)}${r.partial ? '+' : ''}</td><td>${count(r.accounts)}</td><td class="l"><span class="venue">${esc(r.venue)}${r.stage ? `<small>${esc(r.stage)}</small>` : ''}</span></td><td>${age(r.created, now)}</td>`;
+    <td${money.attrs(r.marketCap, 'amount')}>${money.text(r.marketCap, 'amount')}</td><td class="p ${moved}"${money.attrs(r.price, 'price')}>${money.text(r.price, 'price')}</td><td>${age(r.created, now)}</td>
+    <td>${count(r.trades)}${r.partial ? '+' : ''}</td><td${money.attrs(r.volume, 'amount')}>${money.text(r.volume, 'amount')}</td><td>${count(r.traders)}</td>
+    ${CHG.map(([k]) => { const c = chg(k)(r); return `<td class="c ${tone(c)}">${pct(c)}</td>`; }).join('')}<td${money.attrs(r.depth, 'amount')}>${money.text(r.depth, 'amount')}</td>`;
 }
 
 /** Logos teams listed on DexVision; the list is painted again once they arrive. */
@@ -80,7 +86,10 @@ const ticker = createTicker(money, () => brands, () => feed.cover(WEEK));
 function render() {
   if (!feedState?.snap) { if (feedState?.error) fail(feedState.error); return; }
   const { snap, activity, stale: old, error, moved } = feedState, now = Date.now();
-  const o: Overview = summarize(snap, activity, view.win, now), rows = sortBy(pick(o.rows, view.tab, view.q, view.venue), order, BY), w = WIN[view.win]!;
+  const o: Overview = summarize(snap, activity, view.win, now);
+  changes = new Map(CHG.map(([k, ms]) => [k, new Map((ms === view.win ? o : summarize(snap, activity, ms, now)).rows.map((r) => [r.token.path, r.change]))]));
+  document.querySelectorAll('.win-of').forEach((e) => { e.textContent = WIN[view.win]!; });
+  const rows = sortBy(pick(o.rows, view.tab, view.q, view.venue), order, BY), w = WIN[view.win]!;
   $('height').textContent = count(snap.height);
   money.set($('vol'), o.volume, 'amount'); $('volk').textContent = `${w} volume, ${money.unit()}`; $('trk').textContent = `${w} trades`;
   money.set($('locked'), o.locked, 'amount'); $('trades').textContent = count(o.trades); $('ntok').textContent = String(o.rows.length);
@@ -136,7 +145,7 @@ picker.addEventListener('change', () => {
 });
 
 function fail(reason: string) {
-  $('rows').innerHTML = '<tr class="wait"><td colspan="11">Could not reach gno.land. Trying again.</td></tr>';
+  $('rows').innerHTML = '<tr class="wait"><td colspan="12">Could not reach gno.land. Trying again.</td></tr>';
   console.warn(reason);
   $('state').textContent = 'Check your connection. This page retries on its own.'; $('state').toggleAttribute('data-bad', true);
 }
