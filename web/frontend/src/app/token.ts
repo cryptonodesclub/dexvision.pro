@@ -82,6 +82,10 @@ document.addEventListener('click', (e) => { // close the links menu when tapping
   const open = document.querySelector<HTMLDetailsElement>('#card-links details[open]');
   if (open && !open.contains(e.target as Node)) open.open = false;
 });
+$('claim-addr').addEventListener('click', () => { // the address a listing is paid to
+  const b = $('claim-addr'), say = b.querySelector('span')!;
+  void navigator.clipboard.writeText(b.dataset['addr']!).then(() => { b.classList.add('done'); say.textContent = 'Copied'; setTimeout(() => { b.classList.remove('done'); say.textContent = 'Copy'; }, 1500); }, () => { say.textContent = 'Copy failed'; });
+});
 $('card-copy').addEventListener('click', () => {
   const b = $('card-copy');
   if (path) void navigator.clipboard.writeText(path).then(() => { b.classList.add('done'); b.title = 'Copied'; setTimeout(() => { b.classList.remove('done'); b.title = 'Copy token path'; }, 1500); }, () => { b.title = 'Could not copy'; });
