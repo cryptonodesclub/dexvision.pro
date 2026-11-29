@@ -48,7 +48,8 @@ const h1 = document.querySelector('h1')!;
 const SEO_TITLE = document.querySelector('link[rel="canonical"]') ? document.title : '';
 h1.setAttribute('aria-label', symbol); h1.style.setProperty('--n', String(Math.max(4, symbol.length)));
 h1.innerHTML = `<span>${esc(symbol)}</span>`;
-if (path) void loadBrands().then((all) => showBrand(all.get(path)));
+/** A token with no logo or links listed gets an invitation for its team to send them (on X). */
+if (path && !problem) void loadBrands().then((all) => { const b = all.get(path); showBrand(b); $('card-claim').hidden = !!(b && (b.logo || b.links.length)); });
 /** The logo, header image and links the team listed on DexVision (core/brands.ts). */
 let brand: Brand | undefined;
 function showBrand(b: Brand | undefined) {

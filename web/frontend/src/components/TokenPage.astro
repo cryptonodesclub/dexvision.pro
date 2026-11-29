@@ -53,6 +53,10 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
           </div>
           <figure class="card-banner" id="card-banner" hidden><img id="card-banner-img" alt="" decoding="async" /></figure>
           <nav class="card-links" id="card-links" aria-label="Links" hidden></nav>
+          <div class="card-claim" id="card-claim" hidden>
+            <p><b>Is this your project?</b> Add its logo, header image and links to this page.</p>
+            <a href="https://x.com/dexvisionpro" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg>Contact us on X</a>
+          </div>
           <dl class="card-grid two"><div><dt>Price USD</dt><dd id="c-usd">–</dd></div><div><dt>Price GNOT</dt><dd id="c-gnot">–</dd></div></dl>
           <dl class="card-grid three"><div><dt>Depth</dt><dd id="c-dep">–</dd></div><div><dt>Mkt cap</dt><dd id="c-cap">–</dd></div><div><dt>Holders</dt><dd id="c-acc">–</dd></div></dl>
           <div class="card-wins" role="group" aria-label="Time window">{wins.map(([ms, l]) => <button type="button" data-win={ms} aria-pressed={l === '24H' ? 'true' : 'false'}><span>{l}</span><b data-chg={ms}>–</b></button>)}</div>
@@ -203,6 +207,8 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   .card-banner { position: relative; margin: 0; aspect-ratio: 3 / 1; overflow: hidden; border-bottom: 1px solid var(--rule); } .card-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .card-links { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); } .card-links.more { grid-template-columns: repeat(var(--shown), 1fr) 44px; grid-auto-flow: row; }
   .card-links > a, .card-links summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 10px; background: var(--void); font: 600 13px/1 var(--data); color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; } .card-links > a:hover, .card-links summary:hover { color: var(--blue); background: #111; }
+  .card-claim { display: grid; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--blue) 7%, var(--void)); } .card-claim p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ash); } .card-claim b { color: var(--ink); font-weight: 600; }
+  .card-claim a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; background: var(--blue); color: var(--void); font: 700 13px/1 var(--data); text-decoration: none; } .card-claim a:hover { filter: brightness(1.1); } .card-claim svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .card-links details { display: flex; background: var(--void); } .card-links details summary { flex: 1; } .card-links summary { list-style: none; } .card-links summary::-webkit-details-marker { display: none; } .card-links details[open] summary svg { transform: rotate(180deg); }
   .card-links ul { position: absolute; z-index: 6; top: 100%; right: -1px; min-width: 180px; margin: 0; padding: 4px 0; list-style: none; background: #111; border: 1px solid var(--rule); box-shadow: 0 10px 30px #000; } .card-links ul a { display: flex; align-items: center; gap: 9px; padding: 10px 14px; font: 600 13px/1 var(--data); color: var(--ink); text-decoration: none; } .card-links ul a:hover { color: var(--blue); background: #181818; }
   .card-grid { display: grid; gap: 1px; margin: 0; background: var(--rule); border-bottom: 1px solid var(--rule); } .card-grid.two { grid-template-columns: 1fr 1fr; } .card-grid.three { grid-template-columns: 1fr 1fr 1fr; }
