@@ -233,6 +233,26 @@ for (const t of tabs) {
 const traders = path && !problem ? createTraders(engine, money, path, symbol, () => render()) : null;
 const people = path && !problem ? createHolders(engine, money, path, symbol, () => void backing?.run()) : null, backing = people && createLiquidity(engine, money, path);
 money.watch(() => { render(); people?.redraw(); backing?.redraw(); traders?.redraw(); });
+
+/* ---- Phones and tablets: Info | Chart+Txns | Chart | Txns at the bottom (only shown up to 1000px wide) ---- */
+const VIEW = 'dexvision:view', views = [...document.querySelectorAll<HTMLButtonElement>('#views [data-view]')];
+function showView(v: string, scroll: boolean) {
+  if (!views.some((b) => b.dataset['view'] === v)) v = 'info';
+  $('page').dataset['view'] = v;
+  for (const b of views) b.setAttribute('aria-pressed', String(b.dataset['view'] === v));
+  const open = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+  if (open && (v === 'both' || v === 'txns')) showTab(open); // a canvas that was hidden has to be drawn again
+  if (scroll) window.scrollTo({ top: 0 });
+}
+for (const b of views) b.addEventListener('click', () => {
+  const v = b.dataset['view']!;
+  try { localStorage.setItem(VIEW, v); } catch { /* storage blocked */ }
+  showView(v, true);
+});
+let savedView: string | null = null;
+try { savedView = localStorage.getItem(VIEW); } catch { /* storage blocked */ }
+showView(savedView ?? 'info', false);
+
 usdBox(money.setRate);
 wireClear(engine);
 walletButton(wallet);
