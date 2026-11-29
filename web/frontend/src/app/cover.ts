@@ -24,7 +24,8 @@ const WIN: Record<string, string> = { 3600000: '1h', 21600000: '6h', 86400000: '
 let camera: Scene;
 /* ---- orbit: radius is volume rank, speed is Keplerian ---- */
 const bodies = Array.from({ length: 7 }, (_, i) => {
-  const el = document.createElement('a'); el.className = 'body'; el.hidden = true; $('orbit').append(el);
+  // unseen until a frame has put it on its orbit: until then it sits at the corner (0, 0), where it would show as a dot
+  const el = document.createElement('a'); el.className = 'body'; el.hidden = true; el.style.visibility = 'hidden'; $('orbit').append(el);
   return { el, r: 3.5 + i * 0.72, a: i * 2.4 + 0.4, on: false };
 });
 
