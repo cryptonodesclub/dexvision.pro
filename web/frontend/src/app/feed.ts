@@ -16,6 +16,11 @@ function unpack(t: string): Snapshot | null {
   } catch { return null; }
 }
 
+/** The token list the home page saved last (under a day old), so other pages can search it without asking the chain. */
+export function savedList(): Snapshot | null {
+  try { const t = localStorage.getItem(KEY); return t ? unpack(t) : null; } catch { return null; }
+}
+
 /**
  * Keeps the list current without hammering a public node: shows the last snapshot at once, then
  * polls one cheap question ("who traded?") and re-reads only those markets. A full read every 5 min

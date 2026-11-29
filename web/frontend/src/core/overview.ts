@@ -133,6 +133,22 @@ const desc = (f: (r: Row) => number | null) => (a: Row, b: Row) => (f(b) ?? -Inf
 /** Changes under this are noise at the precision shown. */
 export const FLAT = 0.005;
 /** `venue`: only tokens that trade there, by label; empty for every market. */
+/**
+ * The tokens a search box should offer for `query`, best first: the exact symbol, then symbols that start
+ * with it, then symbols that contain it, then paths that contain it. Ties go to the deeper market.
+ */
+export function matchTokens(rows: readonly Row[], query: string, limit = 8): Row[] {
+  const q = query.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^gno\.land(?=\/)/, '');
+  if (!q) return [];
+  const rank = (r: Row): number => {
+    const s = r.token.symbol.toLowerCase();
+    return s === q ? 0 : s.startsWith(q) ? 1 : s.includes(q) ? 2 : r.token.path.toLowerCase().includes(q) ? 3 : -1;
+  };
+  return rows.map((r) => ({ r, k: rank(r) })).filter((x) => x.k >= 0)
+    .sort((a, b) => a.k - b.k || (b.r.depth ?? -1) - (a.r.depth ?? -1) || (b.r.volume ?? -1) - (a.r.volume ?? -1))
+    .slice(0, limit).map((x) => x.r);
+}
+
 export function pick(rows: readonly Row[], tab: Tab, query = '', venue = ''): Row[] {
   const q = query.trim().toLowerCase().replace(/^https?:\/\//, ''), list = rows.filter((r) => (!q || r.token.path.toLowerCase().includes(q)) && (!venue || r.venues.includes(venue)));
   switch (tab) {

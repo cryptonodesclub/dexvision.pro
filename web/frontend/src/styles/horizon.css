@@ -26,6 +26,12 @@ header { position: relative; z-index: 5; display: flex; align-items: center; gap
 .search { margin-left: auto; position: relative; flex: 0 1 300px; min-width: 0; }
 .search input { width: 100%; font: inherit; color: var(--ink); background: color-mix(in srgb, var(--void) 60.0%, transparent); border: 0; border-bottom: 1px solid var(--ember); padding: 9px 30px 9px 4px; border-radius: 0; }
 .search input::placeholder { color: var(--ash); }
+.q-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; min-width: min(360px, calc(100vw - 2 * var(--gut))); max-height: min(420px, 60vh); overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: #101010; border: 1px solid var(--rule); box-shadow: 0 14px 40px #000; } .q-list[hidden] { display: none; }
+.q-list a { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
+.q-list [aria-selected='true'] a, .q-list a:hover { background: color-mix(in srgb, var(--ember) 22%, #101010); }
+.q-list img, .q-list i { width: 26px; height: 26px; border-radius: 22%; object-fit: cover; } .q-list i { display: grid; place-items: center; background: #222; color: var(--ash); font: 700 13px/1 var(--data); font-style: normal; }
+.q-list .q-name, .q-list .q-num { display: grid; gap: 3px; min-width: 0; } .q-list .q-num { text-align: right; }
+.q-list b { font: 600 14px/1.1 var(--data); } .q-list small { font-size: 11px; color: var(--ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .q-list .q-num small.up { color: var(--blue); } .q-list .q-num small.down { color: var(--red); }
 kbd { position: absolute; right: 6px; top: 9px; font: inherit; color: var(--ember); pointer-events: none; }
 .block { margin: 0; padding: 10px 12px; background: color-mix(in srgb, var(--void) 80%, transparent); color: #bdbdbd; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; } .block b { color: var(--ink); font-weight: 500; }
 .nets { display: flex; flex: none; padding: 3px; background: color-mix(in srgb, var(--void) 80%, transparent); box-shadow: inset 0 0 0 1px var(--rule, #2a2a2a); }

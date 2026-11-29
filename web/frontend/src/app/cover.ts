@@ -14,6 +14,7 @@ import { usdBox } from './usd.ts';
 import { walletButton } from './walletbutton.ts';
 import { networkSwitch } from './netswitch.ts';
 import { loadBrands } from './brands.ts';
+import { suggest } from './suggest.ts';
 import type { Brands } from '../core/brands.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -163,7 +164,12 @@ document.addEventListener('click', (e) => {
   render();
 });
 const q = searchKeys(() => { view.q = ''; render(); });
-q.form!.addEventListener('submit', (e) => { e.preventDefault(); document.querySelector<HTMLAnchorElement>('#rows .open')?.click(); });
+const hints = suggest(q, async () => (feedState?.snap ? summarize(feedState.snap, feedState.activity, 864e5, Date.now()).rows : []), money, loadBrands());
+q.form!.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const c = hints.chosen();
+  if (c) location.href = tokenUrl(c.token.path); else document.querySelector<HTMLAnchorElement>('#rows .open')?.click();
+});
 q.addEventListener('input', () => { view.q = q.value; render(); });
 q.value = view.q = params.get('q') ?? ''; // arriving from another page's search
 if (view.q) $('market').scrollIntoView();

@@ -1,9 +1,10 @@
 import { NETWORK, WUGNOT } from '../core/config.ts';
 import { createEngine } from '../core/engine.ts';
-import { detail, flowOf, summarize, type Detail, type MarketRow } from '../core/overview.ts';
+import { detail, flowOf, summarize, type Detail, type MarketRow, type Row } from '../core/overview.ts';
 import { parseRealm } from '../core/paths.ts';
 import { createPriceChart } from './chart.ts';
-import { createFeed, type FeedState } from './feed.ts';
+import { createFeed, savedList, type FeedState } from './feed.ts';
+import { suggest } from './suggest.ts';
 import { openStore, wireClear } from './store.ts';
 import { age, amount, count, esc, pct, price, usdPrice } from './format.ts';
 import { createHolders } from './holders.ts';
@@ -86,9 +87,16 @@ createStage((scene) => {
   scene.zoom = r / (0.1755 * innerHeight); scene.incl = 0.2;
   scene.off = [(x - innerWidth / 2) / innerHeight, 0.5 - y / innerHeight];
 });
-searchKeys();
 
 const money = createMoney();
+/* ---- search: every token, from the home page's saved list or read once from the chain ---- */
+let everyToken: Promise<readonly Row[]> | null = null;
+const tokensToSearch = (): Promise<readonly Row[]> => (everyToken ??= (async () => {
+  const s = savedList() ?? await engine.snapshot();
+  return summarize(s, null, 864e5, Date.now()).rows;
+})().catch(() => { everyToken = null; return []; }));
+const search = searchKeys(), hints = suggest(search, tokensToSearch, money, loadBrands());
+search.form!.addEventListener('submit', (e) => { const c = hints.chosen(); if (c) { e.preventDefault(); location.href = tokenUrl(c.token.path); } });
 /* ---- state ---- */
 const view = { win: 864e5, market: params.get('m') ?? '', all: false };
 let state: FeedState | null = null, seenActivity: FeedState['activity'] = null, feed: ReturnType<typeof createFeed> | null = null, lastPrice: number | null = null;

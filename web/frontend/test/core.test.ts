@@ -14,7 +14,7 @@ import { BY, Indexer, IndexerError, signer, TAIL, TX, type ChainEvent, type Even
 import { mapPool, postJson } from '../src/core/net.ts';
 import { assertPoolPath, InputError, parseRealm } from '../src/core/paths.ts';
 import { candles, ema, price0in1, priceAll, relevant, sides, type PricedMarket } from '../src/core/price.ts';
-import { detail, flowOf, pick, priceAt, summarize, type Activity, type LiveMarket, type Row, type Snapshot } from '../src/core/overview.ts';
+import { detail, flowOf, matchTokens, pick, priceAt, summarize, type Activity, type LiveMarket, type Row, type Snapshot } from '../src/core/overview.ts';
 import { age, amount, esc, pct, price as fmtPrice, usd, usdAmount, usdPrice } from '../src/app/format.ts';
 import { display, other } from '../src/app/money.ts';
 import { pathFromLocation, shortAddress, tokenUrl, txUrl } from '../src/app/links.ts';
@@ -1086,5 +1086,24 @@ describe('flow', () => {
     const list = [t(5, true, 10, 'a'), t(6, true, 5, 'a'), t(7, false, 4, 'b'), t(8, false, null, 'a'), t(9, true, 1), t(1, true, 100, 'c')];
     expect(flowOf(list, 5)).toEqual({ buys: 3, sells: 2, buyGnot: 16, sellGnot: 4, buyers: 1, sellers: 2, traders: 2 });
     expect(flowOf(list, 100)).toEqual({ buys: 0, sells: 0, buyGnot: 0, sellGnot: 0, buyers: 0, sellers: 0, traders: 0 });
+  });
+});
+
+describe('search suggestions', () => {
+  const row = (path: string, depth: number | null, volume: number | null = null) => ({ token: { path, realm: path.slice(0, path.lastIndexOf('.')), symbol: path.slice(path.lastIndexOf('.') + 1), decimals: 6 }, depth, volume }) as unknown as Row;
+  const rows = [row('gno.land/r/a/gnomic.GNOMIC', 5), row('gno.land/r/gnoswap/gns.GNS', 300), row('gno.land/r/b/gnomi.GNOMI', 9), row('gno.land/r/c/agn.XGN', 1), row('gno.land/r/gnoswap/x.ZZZ', 50)];
+  const syms = (q: string) => matchTokens(rows, q).map((r) => r.token.symbol);
+  it('puts the exact symbol first, then symbols that start with it, then the rest by depth', () => {
+    expect(syms('gns')).toEqual(['GNS']);
+    expect(syms('GNOMI')).toEqual(['GNOMI', 'GNOMIC']);
+    expect(syms('gn')).toEqual(['GNS', 'GNOMI', 'GNOMIC', 'XGN', 'ZZZ']); // ZZZ matches by its path only
+  });
+  it('accepts a path, with or without gno.land and https', () => {
+    expect(syms('https://gno.land/r/gnoswap/')).toEqual(['GNS', 'ZZZ']);
+    expect(syms('/r/b/')).toEqual(['GNOMI']);
+  });
+  it('offers nothing for an empty box or no match, and caps the list', () => {
+    expect(syms('  ')).toEqual([]); expect(syms('nothing')).toEqual([]);
+    expect(matchTokens(rows, 'r', 2)).toHaveLength(2);
   });
 });
