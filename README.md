@@ -7,6 +7,7 @@ DexVision reads the chain straight from your browser: every Gnoswap pool and Gno
 For the Gnome Tavern hackathon it adds **`tokeninfo`**, a realm that answers the question every explorer has: *which links really belong to this token?* The people behind a token write its description, logo and official links on-chain, once. The realm checks who is signing, so anyone reading the profile knows it came from the token's owner. Any app can read the same verified data.
 
 - App: https://dexvision.pro (opens on the **onyx-1** testnet; click the chain name in the header for mainnet)
+- X: [@dexvisionpro](https://x.com/dexvisionpro)
 - Realm on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1)
 - Demo token on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv)
 - Demo video: _link added with the submission_

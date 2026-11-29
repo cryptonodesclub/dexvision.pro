@@ -11,7 +11,8 @@ const description = 'Live prices, charts, trades, top traders and holders for ev
 const data = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': 'https://dexvision.pro/#site', name: 'DexVision', url: 'https://dexvision.pro/', description, inLanguage: 'en' },
+    { '@type': 'WebSite', '@id': 'https://dexvision.pro/#site', name: 'DexVision', url: 'https://dexvision.pro/', description, inLanguage: 'en', publisher: { '@id': 'https://dexvision.pro/#org' } },
+    { '@type': 'Organization', '@id': 'https://dexvision.pro/#org', name: 'DexVision', url: 'https://dexvision.pro/', logo: 'https://dexvision.pro/apple-touch-icon.png', sameAs: ['https://x.com/dexvisionpro', 'https://github.com/cryptonodesclub/dexvision.pro'] },
     { '@type': 'WebApplication', name: 'DexVision', url: 'https://dexvision.pro/', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
       description: 'Token explorer for gno.land: live prices, charts, trades, top traders, holders and on-chain token profiles.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
   ],
@@ -52,7 +53,7 @@ const data = {
       </div>
       <p class="state" id="state" role="status"></p>
       <p class="state">Past trades are kept on this device so they are read only once. <button id="forget" class="plain">Clear them</button></p>
-      <p class="credit">DexVision is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a>. <a href="https://github.com/cryptonodesclub/dexvision.pro">Source code</a>. The DexVision name and logo are trademarks of CryptoNodesClub.</p>
+      <p class="credit">Follow <a href="https://x.com/dexvisionpro" rel="me">@dexvisionpro</a> on X. DexVision is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a>. <a href="https://github.com/cryptonodesclub/dexvision.pro">Source code</a>. The DexVision name and logo are trademarks of CryptoNodesClub.</p>
       <noscript><p class="note">DexVision reads the chain from your browser, so it needs JavaScript.</p></noscript>
     </section>
   </main>
