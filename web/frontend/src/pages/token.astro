@@ -80,35 +80,6 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
           </form>
         </section>
         </div>
-      </div>
-
-
-      <section class="block2" id="about" hidden><h2>About <small>verified on-chain</small></h2>
-        <div id="p-body" class="about" hidden>
-          <img id="p-logo" alt="" width="72" height="72" loading="lazy" referrerpolicy="no-referrer" hidden />
-          <div><p id="p-desc" class="p-desc"></p><ul id="p-links" class="p-links"></ul><p id="p-who" class="tip2"></p></div>
-        </div>
-        <p id="p-none" class="tip2">No profile yet. The team behind this token can publish its description and official links on-chain, and every app that reads the registry shows the same ones.</p>
-        <p class="h-ask"><button type="button" id="p-edit" class="ask" hidden>Add profile</button><span id="p-hint" role="status"></span><a id="p-registry" class="plain small" href="#">See it in the registry</a></p>
-        <form id="p-form" class="p-form" hidden autocomplete="off" novalidate>
-          <label class="wide">Description <small id="p-count"></small><textarea name="description" rows="3" maxlength="400" placeholder="What this token is for, in one paragraph"></textarea><em data-err="description"></em></label>
-          <label>Website<input name="website" inputmode="url" placeholder="https://…" maxlength="200" /><em data-err="website"></em></label>
-          <label>Logo image<input name="logo" inputmode="url" placeholder="https://…/logo.png" maxlength="200" /><em data-err="logo"></em></label>
-          <label>X<input name="x" placeholder="handle" maxlength="16" /><em data-err="x"></em></label>
-          <label>Telegram<input name="telegram" placeholder="handle" maxlength="33" /><em data-err="telegram"></em></label>
-          <label>Discord<input name="discord" inputmode="url" placeholder="https://discord.gg/…" maxlength="200" /><em data-err="discord"></em></label>
-          <label>GitHub<input name="github" placeholder="owner or owner/repo" maxlength="140" /><em data-err="github"></em></label>
-          <p class="wide p-act"><button type="submit" id="p-go" class="go">Publish with Adena</button><button type="button" id="p-cancel" class="plain">Cancel</button></p>
-          <p class="wide tip">Empty fields are cleared. Publishing costs a small network fee and a storage deposit the chain holds while the profile exists.</p>
-        </form>
-        <p class="msg" id="p-msg" role="status"></p>
-      </section>
-
-      <section class="block2 markets"><h2>Markets</h2>
-        <div class="scroll"><table><thead><tr><th class="l" data-sort="pair" data-first="asc">Pair</th><th class="l" data-sort="market" data-first="asc">Market</th><th data-sort="fee">Fee</th><th data-sort="price">Price <span class="unit">GNOT</span></th><th data-sort="gap">Against price</th><th data-sort="depth">Depth <span class="unit">GNOT</span></th><th data-sort="volume">Volume <span class="unit">GNOT</span></th><th data-sort="trades">Trades</th></tr></thead><tbody id="markets"><tr class="wait"><td colspan="8">Reading the chain</td></tr></tbody></table></div>
-      </section>
-
-      <dialog id="trader" aria-label="Trader"></dialog>
       <section class="block2 tabbed">
         <div class="tabrow" role="tablist" aria-label="Trades, top traders and holders"><button type="button" role="tab" id="tab-trades" aria-controls="panel-trades" aria-selected="true">Trades</button><button type="button" role="tab" id="tab-top" aria-controls="panel-top" aria-selected="false" tabindex="-1">Top traders</button><button type="button" role="tab" id="tab-holders" aria-controls="holders" aria-selected="false" tabindex="-1">Holders</button><small id="trades-of"></small></div>
         <div role="tabpanel" id="panel-trades" aria-labelledby="tab-trades">
@@ -145,6 +116,35 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
         </div>
         </div>
       </section>
+      </div>
+
+
+      <section class="block2" id="about" hidden><h2>About <small>verified on-chain</small></h2>
+        <div id="p-body" class="about" hidden>
+          <img id="p-logo" alt="" width="72" height="72" loading="lazy" referrerpolicy="no-referrer" hidden />
+          <div><p id="p-desc" class="p-desc"></p><ul id="p-links" class="p-links"></ul><p id="p-who" class="tip2"></p></div>
+        </div>
+        <p id="p-none" class="tip2">No profile yet. The team behind this token can publish its description and official links on-chain, and every app that reads the registry shows the same ones.</p>
+        <p class="h-ask"><button type="button" id="p-edit" class="ask" hidden>Add profile</button><span id="p-hint" role="status"></span><a id="p-registry" class="plain small" href="#">See it in the registry</a></p>
+        <form id="p-form" class="p-form" hidden autocomplete="off" novalidate>
+          <label class="wide">Description <small id="p-count"></small><textarea name="description" rows="3" maxlength="400" placeholder="What this token is for, in one paragraph"></textarea><em data-err="description"></em></label>
+          <label>Website<input name="website" inputmode="url" placeholder="https://…" maxlength="200" /><em data-err="website"></em></label>
+          <label>Logo image<input name="logo" inputmode="url" placeholder="https://…/logo.png" maxlength="200" /><em data-err="logo"></em></label>
+          <label>X<input name="x" placeholder="handle" maxlength="16" /><em data-err="x"></em></label>
+          <label>Telegram<input name="telegram" placeholder="handle" maxlength="33" /><em data-err="telegram"></em></label>
+          <label>Discord<input name="discord" inputmode="url" placeholder="https://discord.gg/…" maxlength="200" /><em data-err="discord"></em></label>
+          <label>GitHub<input name="github" placeholder="owner or owner/repo" maxlength="140" /><em data-err="github"></em></label>
+          <p class="wide p-act"><button type="submit" id="p-go" class="go">Publish with Adena</button><button type="button" id="p-cancel" class="plain">Cancel</button></p>
+          <p class="wide tip">Empty fields are cleared. Publishing costs a small network fee and a storage deposit the chain holds while the profile exists.</p>
+        </form>
+        <p class="msg" id="p-msg" role="status"></p>
+      </section>
+
+      <section class="block2 markets"><h2>Markets</h2>
+        <div class="scroll"><table><thead><tr><th class="l" data-sort="pair" data-first="asc">Pair</th><th class="l" data-sort="market" data-first="asc">Market</th><th data-sort="fee">Fee</th><th data-sort="price">Price <span class="unit">GNOT</span></th><th data-sort="gap">Against price</th><th data-sort="depth">Depth <span class="unit">GNOT</span></th><th data-sort="volume">Volume <span class="unit">GNOT</span></th><th data-sort="trades">Trades</th></tr></thead><tbody id="markets"><tr class="wait"><td colspan="8">Reading the chain</td></tr></tbody></table></div>
+      </section>
+
+      <dialog id="trader" aria-label="Trader"></dialog>
 
 
       <section class="block2 contract"><h2>Contract</h2>
@@ -179,8 +179,8 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   .now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 18px; font-variant-numeric: tabular-nums; } .now p { margin: 0; text-shadow: 0 0 12px #000, 0 0 4px #000; } .px { font-size: clamp(26px, 2.6vw, 40px); font-weight: 600; line-height: 1.1; } .px small.unit { font-size: 15px; font-weight: 400; color: var(--blue); } .now .c { font-size: 22px; }
   #chg.up::before { content: '▲ '; font-size: .7em; } #chg.down::before { content: '▼ '; font-size: .7em; } #spec svg { display: block; }
   .now .right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; } .now .wins { background: color-mix(in srgb, var(--void) 82%, transparent); padding: 2px 14px; }
-  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 18px; align-items: start; }
-  .desk > .chart { position: sticky; top: 12px; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-rows: auto 1fr; gap: 18px; align-items: start; }
+  .desk > .chart { grid-area: 1 / 1; } .desk > .side { grid-area: 1 / 2 / span 2 / 3; } .desk > .tabbed { grid-area: 2 / 1; min-width: 0; margin-top: 0; }
   .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; } .slot.card { min-height: 0; font-variant-numeric: tabular-nums; }
   .card-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); } .card-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 18px/1.1 var(--display); font-variation-settings: 'wdth' 110; }
   .card-logo img { display: block; width: 30px; height: 30px; border-radius: 22%; object-fit: cover; background: #0d0d0d; }
@@ -234,7 +234,10 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   .tabrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin-bottom: 6px; }
   .tabrow [role='tab'] { font: 800 24px/1.1 var(--display); font-variation-settings: 'wdth' 100; color: var(--ash); padding: 4px 0 8px; border-bottom: 2px solid transparent; }
   .tabrow [role='tab']:hover { color: var(--ink); } .tabrow [role='tab'][aria-selected='true'] { color: var(--ink); font-variation-settings: 'wdth' 130; border-bottom-color: var(--blue); }
-  .tabrow small { font: 400 13px/1 var(--data); color: var(--ash); } .tabbed [role='tabpanel'][hidden] { display: none; }
+  .tabrow small { font: 400 13px/1 var(--data); color: var(--ash); }
+  /* compact tabs, as a strip under the chart */
+  .tabrow { gap: 0; border-bottom: 1px solid var(--rule); } .tabrow [role='tab'] { padding: 12px 14px 10px; font: 600 14px/1 var(--data); font-variation-settings: normal; } .tabrow [role='tab'][aria-selected='true'] { font-variation-settings: normal; } .tabrow small { flex-basis: 100%; padding: 10px 0 4px; line-height: 1.3; }
+ .tabbed [role='tabpanel'][hidden] { display: none; }
   #about[hidden], #about [hidden] { display: none; } #about h2 small { color: var(--blue); }
   .about { display: flex; gap: 22px; align-items: flex-start; margin-top: 14px; } #p-logo { flex: none; width: 72px; height: 72px; object-fit: contain; background: #141414; border: 1px solid var(--rule); }
   .p-desc { margin: 0 0 10px; max-width: 70ch; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
@@ -281,7 +284,7 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   #code { margin: 0; padding: 16px 18px; max-height: 620px; overflow: auto; font: 400 13px/1.6 var(--data); tab-size: 4; white-space: pre; } #code b { color: var(--blue); font-weight: 500; } #code i { color: var(--ash); font-style: normal; } #code q { color: #a9dcfb; quotes: none; } #code q::before, #code q::after { content: none; }
   .choices { display: flex; flex-wrap: wrap; gap: 10px 26px; font: 800 24px/1.2 var(--display); } .choices a { color: var(--blue); }
   #stop .lede { margin-top: 0; } #page .state { margin-top: 34px; }
-  @media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); } .side { display: contents; } .side > .card { order: -1; } .desk > .chart { position: relative; top: 0; } .trade { position: relative; top: 0; min-height: 320px; } .slot.chart { min-height: 380px; } }
+  @media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .desk > :is(.chart, .side, .tabbed) { grid-area: auto; } .side { display: contents; } .side > .card { order: -1; } .trade { position: relative; top: 0; min-height: 320px; } .slot.chart { min-height: 380px; } }
   @media (max-width: 820px) { .hero.tok { padding-top: clamp(40px, 14vw, 120px); } .tok h1 { font-size: clamp(46px, calc(118vw / var(--n, 5)), 130px); } .now .right { margin-left: 0; } .src { grid-template-columns: minmax(0, 1fr); } #files { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--rule); } #files button { white-space: nowrap; } }
   /* The summary card carries the name, price and figures, so the hero keeps only the way back. The h1 stays for screen readers. */
   .hero.tok { padding-bottom: 14px; } .hero.tok > .now, .market > .facts.lead { display: none; }
@@ -300,10 +303,9 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
     #page[data-view='info'] :is(.desk > .chart, .tabbed) { display: none; }
     #page[data-view='both'] :is(.side > *, #about, .markets, .contract) { display: none; }
     #page[data-view='chart'] :is(.side > *, #about, .markets, .tabbed, .contract) { display: none; }
-    #page[data-view='txns'] :is(.desk, #about, .markets, .contract) { display: none; }
+    #page[data-view='txns'] :is(.desk > .chart, .side > *, #about, .markets, .contract) { display: none; }
     #page[data-view='chart'] .slot.chart { min-height: max(420px, calc(100dvh - 230px)); }
-    .tabrow { gap: 0; border-bottom: 1px solid var(--rule); } .tabrow [role='tab'] { padding: 12px 14px 10px; font: 600 14px/1 var(--data); font-variation-settings: normal; } .tabrow [role='tab'][aria-selected='true'] { font-variation-settings: normal; } .tabrow small { flex-basis: 100%; padding: 10px 0 4px; line-height: 1.3; }
-    #page[data-view='both'] .tabbed { margin-top: 18px; } #page[data-view='txns'] .tabbed { margin-top: 0; }
+    
   }
   @media (max-width: 400px) { .views button { flex-direction: column; gap: 4px; font-size: 11px; } }
 </style>
