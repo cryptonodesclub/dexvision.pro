@@ -24,3 +24,19 @@ async function coingecko(f: typeof fetch, now: number): Promise<UsdPrice> {
 export async function gnotUsd(f: typeof fetch = fetch, now = Date.now()): Promise<UsdPrice> {
   try { return await kraken(f, now); } catch { return coingecko(f, now); }
 }
+
+/** GNOT in dollars over time: [ms, price] pairs, oldest first. */
+export type UsdHistory = readonly (readonly [number, number])[];
+/** Kraken's 15-minute GNOT/USD closes, about the last 7.5 days. */
+export async function gnotUsdHistory(f: typeof fetch = fetch): Promise<UsdHistory> {
+  const j = (await json(f, 'https://api.kraken.com/0/public/OHLC?pair=GNOTUSD&interval=15')) as { error?: unknown[]; result?: { GNOTUSD?: unknown[][] } };
+  if (j.error?.length) throw new Error(String(j.error[0]));
+  const rows = j.result?.GNOTUSD ?? [];
+  return rows.flatMap((r): [number, number][] => { try { return [[Number(r[0]) * 1000, sane(r[4])]]; } catch { return []; } }).sort((a, b) => a[0] - b[0]);
+}
+/** The dollar price at `t`: the close of the last candle that opened by then. Null before the history starts. */
+export function usdAt(h: UsdHistory, t: number): number | null {
+  let lo = 0, hi = h.length - 1, at = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (h[mid]![0] <= t) { at = mid; lo = mid + 1; } else hi = mid - 1; }
+  return at < 0 ? null : h[at]![1];
+}

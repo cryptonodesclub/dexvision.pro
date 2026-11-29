@@ -16,6 +16,7 @@ import { networkSwitch } from './netswitch.ts';
 import { loadBrands } from './brands.ts';
 import { suggest } from './suggest.ts';
 import { createTicker } from './ticker.ts';
+import { changeFx } from './fx.ts';
 import type { Brands } from '../core/brands.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -82,12 +83,14 @@ void loadBrands().then((b) => { brands = b; if (b.size) render(); });
 const logo = (path: string) => { const src = brands.get(path)?.logo; return src ? `<img class="tlogo" src="${esc(src)}" alt="" width="20" height="20" loading="lazy" decoding="async" />` : ''; };
 const DAY = 864e5, WEEK = 7 * DAY;
 const ticker = createTicker(money, () => brands, () => feed.cover(WEEK));
+/** Changes in the unit shown: in dollars they include GNOT's own move (app/fx.ts). */
+const usdFx = changeFx(money, () => render());
 
 function render() {
   if (!feedState?.snap) { if (feedState?.error) fail(feedState.error); return; }
   const { snap, activity, stale: old, error, moved } = feedState, now = Date.now();
-  const o: Overview = summarize(snap, activity, view.win, now);
-  changes = new Map(CHG.map(([k, ms]) => [k, new Map((ms === view.win ? o : summarize(snap, activity, ms, now)).rows.map((r) => [r.token.path, r.change]))]));
+  const f = usdFx(), o: Overview = summarize(snap, activity, view.win, now, f);
+  changes = new Map(CHG.map(([k, ms]) => [k, new Map((ms === view.win ? o : summarize(snap, activity, ms, now, f)).rows.map((r) => [r.token.path, r.change]))]));
   document.querySelectorAll('.win-of').forEach((e) => { e.textContent = WIN[view.win]!; });
   const rows = sortBy(pick(o.rows, view.tab, view.q, view.venue), order, BY), w = WIN[view.win]!;
   $('height').textContent = count(snap.height);
@@ -107,7 +110,7 @@ function render() {
   const empty = $('empty'); empty.hidden = rows.length > 0;
   if (!rows.length) empty.textContent = view.venue && !pick(o.rows, 'trending', '', view.venue).length ? `No token trades on ${view.venue} right now.` : view.q.trim() ? 'No token matches that search. Try a symbol or a path such as gno.land/r/gnoswap/gns.' : !activity || activity.span < view.win ? `Reading the last ${w} of trades` : view.tab === 'gainers' ? `No token is up in the last ${w}. Try a longer window.` : `No token is down in the last ${w}. Try a longer window.`;
 
-  ticker(snap, activity, now, view.win === DAY ? o : undefined);
+  ticker(snap, activity, now, view.win === DAY ? o : undefined, f);
 
   // orbit: whoever trades most, then the deepest
   const top = pick(o.rows, 'volume').slice(0, bodies.length);
@@ -160,7 +163,7 @@ document.addEventListener('click', (e) => {
   render();
 });
 const q = searchKeys(() => { view.q = ''; render(); });
-const hints = suggest(q, async () => (feedState?.snap ? summarize(feedState.snap, feedState.activity, 864e5, Date.now()).rows : []), money, loadBrands());
+const hints = suggest(q, async () => (feedState?.snap ? summarize(feedState.snap, feedState.activity, 864e5, Date.now(), usdFx()).rows : []), money, loadBrands());
 q.form!.addEventListener('submit', (e) => {
   e.preventDefault();
   const c = hints.chosen();

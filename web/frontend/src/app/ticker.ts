@@ -1,4 +1,4 @@
-import { pick, summarize, type Activity, type Overview, type Snapshot } from '../core/overview.ts';
+import { pick, summarize, type Activity, type Fx, type Overview, type Snapshot } from '../core/overview.ts';
 import type { Brands } from '../core/brands.ts';
 import { esc, pct } from './format.ts';
 import { tokenUrl } from './links.ts';
@@ -16,11 +16,12 @@ export function createTicker(money: Money, brands: () => Brands, week: () => voi
   const head$ = document.getElementById('tk-head')!, list$ = document.getElementById('tk')!;
   let askedWeek = false;
   const logo = (path: string) => { const src = brands().get(path)?.logo; return src ? `<img class="tlogo" src="${esc(src)}" alt="" width="20" height="20" loading="lazy" decoding="async" />` : ''; };
-  return function paint(snap: Snapshot, activity: Activity | null, now: number, day: Overview = summarize(snap, activity, DAY, now)) {
+  return function paint(snap: Snapshot, activity: Activity | null, now: number, day?: Overview, fx?: Fx) {
+    day ??= summarize(snap, activity, DAY, now, fx);
     let head = '24H top gainers', list = pick(day.rows, 'gainers'), up = true;
     if (!list.length && activity && activity.span >= DAY) {
       if (activity.span < WEEK) { if (!askedWeek) { askedWeek = true; queueMicrotask(week); } } // read the week once, then look again
-      else if ((list = pick(summarize(snap, activity, WEEK, now).rows, 'gainers')).length) head = '7D top gainers';
+      else if ((list = pick(summarize(snap, activity, WEEK, now, fx).rows, 'gainers')).length) head = '7D top gainers';
       if (!list.length) { head = '24H most traded'; up = false; list = pick(day.rows, 'volume').filter((r) => (r.volume ?? 0) > 0); }
     }
     head$.textContent = head; list$.closest('nav')!.setAttribute('aria-label', head);

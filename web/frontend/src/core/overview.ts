@@ -43,7 +43,9 @@ function along(route: readonly string[], target: string, get: (key: string) => {
 }
 
 /** Everything the list shows, for one time window. Pure, so it can be recomputed at will. */
-export function summarize(s: Snapshot, a: Activity | null, window: number, now: number): Overview {
+/** `fx(since)`: how much the unit of account moved since then (dollars per GNOT now over then); changes are in GNOT without it. */
+export type Fx = (since: number) => number;
+export function summarize(s: Snapshot, a: Activity | null, window: number, now: number, fx: Fx = () => 1): Overview {
   const quotes = priceAll(s.markets, WUGNOT), byKey = new Map(s.markets.map((m) => [m.key, m])), since = now - window;
   const usable = a && a.span >= window ? a : null;
   const gnotOf = (t: string) => quotes.get(t)?.price ?? null;
@@ -61,7 +63,7 @@ export function summarize(s: Snapshot, a: Activity | null, window: number, now: 
     const row: Row = {
       token, price: q?.price ?? null, depth: q && Number.isFinite(q.depth) ? q.depth : null, venue: main.venue, feePct: main.m.feePct, quote: main.token0 === path ? main.token1 : main.token0,
       marketCap: q && sup ? sup.supply * q.price : null, accounts: sup?.accounts ?? null, created: born.length ? Math.min(...born) : null,
-      change: q && then ? (q.price / then - 1) * 100 : null,
+      change: q && then ? ((q.price * fx(since)) / then - 1) * 100 : null,
       volume: known ? mine.reduce((n, m) => n + value(m), 0) : null, trades: known ? mine.reduce((n, m) => n + inWindow(m).length, 0) : null,
       traders: known ? new Set(mine.flatMap((m) => inWindow(m).flatMap((f) => (f.by ? [f.by] : [])))).size : null,
       partial: mine.some((m) => usable?.fills.get(m.key)?.partial), markets: mine.map((m) => m.key),
@@ -98,8 +100,8 @@ export function flowOf(trades: readonly TradeRow[], since: number): Flow {
 }
 
 /** One token seen from its own side: every market it trades in, and who traded lately. */
-export function detail(s: Snapshot, a: Activity | null, path: string, window: number, now: number): Detail | null {
-  const row = summarize(s, a, window, now).rows.find((r) => r.token.path === path);
+export function detail(s: Snapshot, a: Activity | null, path: string, window: number, now: number, fx?: Fx): Detail | null {
+  const row = summarize(s, a, window, now, fx).rows.find((r) => r.token.path === path);
   if (!row) return null;
   const quotes = priceAll(s.markets, WUGNOT), main = quotes.get(path)?.route.at(-1), usable = a && a.span >= window ? a : null, since = now - window;
   const mine = s.markets.filter((m) => m.token0 === path || m.token1 === path);

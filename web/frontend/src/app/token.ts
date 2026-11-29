@@ -22,6 +22,7 @@ import { createWallet } from './wallet.ts';
 import { loadBrands } from './brands.ts';
 import type { Brand, Brands } from '../core/brands.ts';
 import { createTicker } from './ticker.ts';
+import { changeFx } from './fx.ts';
 import { usdBox } from './usd.ts';
 import { walletButton } from './walletbutton.ts';
 import { sortable, sortBy, type Keys } from './sort.ts';
@@ -92,6 +93,8 @@ createStage((scene) => {
 });
 
 const money = createMoney();
+/** Changes in the unit shown: in dollars they include GNOT's own move (app/fx.ts). */
+const usdFx = changeFx(money, () => { render(); paintStrip(); });
 /* ---- search: every token, from the home page's saved list or read once from the chain ---- */
 let everyToken: Promise<readonly Row[]> | null = null;
 const tokensToSearch = (): Promise<readonly Row[]> => (everyToken ??= (async () => {
@@ -103,7 +106,7 @@ const search = searchKeys(), hints = suggest(search, tokensToSearch, money, load
 let every: FeedState | null = null, everyFeed: ReturnType<typeof createFeed> | null = null, brandsAll: Brands = new Map();
 void loadBrands().then((b) => { brandsAll = b; paintStrip(); });
 const strip = createTicker(money, () => brandsAll, () => everyFeed?.cover(WEEK));
-function paintStrip() { if (every?.snap) strip(every.snap, every.activity, Date.now()); }
+function paintStrip() { if (every?.snap) strip(every.snap, every.activity, Date.now(), undefined, usdFx()); }
 money.watch(paintStrip);
 setTimeout(() => { everyFeed = createFeed(engine, (s) => { every = s; paintStrip(); }); }, 1500);
 search.form!.addEventListener('submit', (e) => { const c = hints.chosen(); if (c) { e.preventDefault(); location.href = tokenUrl(c.token.path); } });
@@ -124,7 +127,7 @@ function render() {
   if (!state) return;
   if (state.fatal) return stop(state.error ?? '');
   if (!state.snap) { if (state.error) status('Could not reach gno.land. This page retries on its own.', true); return; }
-  const now = Date.now(), d = detail(state.snap, state.activity, path, view.win, now);
+  const now = Date.now(), d = detail(state.snap, state.activity, path, view.win, now, usdFx());
   if (!d) return stop('This token is no longer in any market that could be read.');
   const { row } = d, m = pick(d), w = WIN[view.win]!;
   $('height').textContent = count(state.snap.height);
@@ -172,7 +175,7 @@ function card(d: Detail, m: MarketRow, now: number) {
   $('c-usd').textContent = rate !== null && row.price !== null ? usdPrice(row.price * rate) : 'n/a'; $('c-gnot').textContent = price(row.price);
   money.set($('c-dep'), row.depth, 'amount'); money.set($('c-cap'), row.marketCap, 'amount'); $('c-acc').textContent = count(row.accounts);
   document.querySelectorAll<HTMLElement>('[data-chg]').forEach((b) => {
-    const w = +b.dataset['chg']!, c = w === view.win ? row.change : summarize(state!.snap!, state!.activity, w, now).rows.find((r) => r.token.path === path)?.change ?? null;
+    const w = +b.dataset['chg']!, c = w === view.win ? row.change : summarize(state!.snap!, state!.activity, w, now, usdFx()).rows.find((r) => r.token.path === path)?.change ?? null;
     b.textContent = pct(c); b.className = tone(c);
   });
   const f = flowOf(d.trades, now - view.win), split = (id: string, all: string, a: string, b: string, x: number, y: number) => {

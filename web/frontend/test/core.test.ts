@@ -25,7 +25,7 @@ import { backers } from '../src/app/liquidity.ts';
 import { explorer } from '../src/app/links.ts';
 import { realmAddress as addressOf } from '../src/core/address.ts';
 import { add, emptyLedger, groupsOf, hasSigned, linksOf, ranked, readLedger, totalOf, type Holder } from '../src/core/holders.ts';
-import { gnotUsd } from '../src/core/usd.ts';
+import { gnotUsd, usdAt } from '../src/core/usd.ts';
 import { parseGno, Rpc } from '../src/core/rpc.ts';
 import { gnomi, newCurve, parseTradeHistory, reconcile, replay, spotScaled, withSigners } from '../src/core/venues/gnomi.ts';
 import { gnoswap, POOL_CREATED } from '../src/core/venues/gnoswap.ts';
@@ -365,6 +365,11 @@ describe('overview', () => {
       expect.objectContaining({ market: 'ag', buy: true, amount: 4, priceGnot: 2, valueGnot: 6 }),
     ]);
     expect(detail(snap([AG]), a, 'gno.land/r/t/z.Z', H, now)).toBeNull();
+  });
+  it('adds the move of the unit of account to the change', () => {
+    const a = act(new Map([['ag', { seed: 1, fills: [{ height: 1, price: 2, amount0: 4, amount1: 6, buy: true }] }]]), [[1, now - H]]);
+    expect(summarize(snap([AG]), a, 24 * H, now, () => 1.1).rows[0]!.change).toBeCloseTo(120); // 2x in GNOT, GNOT +10% in dollars
+    expect(summarize(snap([AG]), a, 24 * H, now).rows[0]!.change).toBeCloseTo(100);
   });
   it('counts each account that traded once', () => {
     const f = (height: number, by?: string) => ({ height, price: 2, amount0: 1, amount1: 2, buy: true, ...(by ? { by } : {}) });
@@ -1092,6 +1097,14 @@ describe('flow', () => {
     const list = [t(5, true, 10, 'a'), t(6, true, 5, 'a'), t(7, false, 4, 'b'), t(8, false, null, 'a'), t(9, true, 1), t(1, true, 100, 'c')];
     expect(flowOf(list, 5)).toEqual({ buys: 3, sells: 2, buyGnot: 16, sellGnot: 4, buyers: 1, sellers: 2, traders: 2 });
     expect(flowOf(list, 100)).toEqual({ buys: 0, sells: 0, buyGnot: 0, sellGnot: 0, buyers: 0, sellers: 0, traders: 0 });
+  });
+});
+
+describe('GNOT in dollars over time', () => {
+  it('reads the close of the last candle that opened by then', () => {
+    const h = [[1000, 0.05], [2000, 0.06], [3000, 0.07]] as const;
+    expect([500, 1000, 1500, 2999, 3000, 9999].map((t) => usdAt(h, t))).toEqual([null, 0.05, 0.05, 0.06, 0.07, 0.07]);
+    expect(usdAt([], 5)).toBeNull();
   });
 });
 
