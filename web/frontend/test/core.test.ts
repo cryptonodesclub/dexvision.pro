@@ -1063,7 +1063,9 @@ describe('token brands', () => {
   const T = 'gno.land/r/g1abc/dxv.DXV';
   it('reads the brands of one chain', () => {
     const b = parseBrands({ onyx: { [T]: { logo: '/brands/dxv-logo.png', banner: 'https://cdn.example.com/b.jpg', links: [{ label: 'Website', url: 'https://dexvision.pro' }] } }, mainnet: {} }, 'onyx');
-    expect(b.get(T)).toEqual({ logo: '/brands/dxv-logo.png', banner: 'https://cdn.example.com/b.jpg', links: [{ label: 'Website', url: 'https://dexvision.pro' }] });
+    expect(b.get(T)).toEqual({ name: null, logo: '/brands/dxv-logo.png', banner: 'https://cdn.example.com/b.jpg', links: [{ label: 'Website', url: 'https://dexvision.pro' }] });
+    expect(parseBrands({ onyx: { [T]: { name: '  DexVision Demo ', logo: '/brands/a.png' } } }, 'onyx').get(T)?.name).toBe('DexVision Demo');
+    expect(parseBrands({ onyx: { [T]: { name: 'x'.repeat(41), logo: '/brands/a.png' } } }, 'onyx').get(T)?.name).toBeNull();
     expect(parseBrands({ onyx: { [T]: { logo: '/brands/a.png' } } }, 'mainnet').size).toBe(0);
   });
   it('leaves out what does not fit', () => {
@@ -1073,7 +1075,7 @@ describe('token brands', () => {
       'gno.land/r/g1abc/empty.E': { links: [] },
     } }, 'onyx');
     expect([...b.keys()]).toEqual([T]);
-    expect(b.get(T)).toEqual({ logo: null, banner: null, links: [{ label: 'GitHub', url: 'https://github.com/x' }] });
+    expect(b.get(T)).toEqual({ name: null, logo: null, banner: null, links: [{ label: 'GitHub', url: 'https://github.com/x' }] });
     expect(parseBrands(null, 'onyx').size).toBe(0); expect(parseBrands({ onyx: 'x' }, 'onyx').size).toBe(0);
   });
 });

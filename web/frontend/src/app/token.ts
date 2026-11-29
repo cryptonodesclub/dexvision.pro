@@ -50,15 +50,36 @@ function showBrand(b: Brand | undefined) {
   if (!b) return;
   brand = b;
   if (b.logo) { h1.classList.add('has-logo'); h1.insertAdjacentHTML('afterbegin', `<img class="brand-logo" src="${esc(b.logo)}" alt="" decoding="async" />`); }
-  if (b.banner) {
-    $<HTMLImageElement>('card-banner-img').src = b.banner; $('card-banner').hidden = false;
-    $('card-name').innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="" />` : ''}<span>${esc(symbol)}</span>`;
-  }
-  const ul = $('card-links');
-  ul.innerHTML = b.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(l.label)}</a></li>`).join('');
-  ul.hidden = !b.links.length;
+  if (b.logo) { $('card-logo').innerHTML = `<img src="${esc(b.logo)}" alt="" width="30" height="30" decoding="async" />`; $('card-logo').hidden = false; }
+  if (b.name) $('card-name').textContent = b.name;
+  if (b.banner) { $<HTMLImageElement>('card-banner-img').src = b.banner; $('card-banner').hidden = false; }
+  const nav = $('card-links'), SHOWN = 2, shown = b.links.length > SHOWN + 1 ? b.links.slice(0, SHOWN) : b.links, rest = b.links.slice(shown.length);
+  const link = (l: { label: string; url: string }) => `<a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${linkIcon(l.label)}${esc(l.label)}</a>`;
+  nav.innerHTML = shown.map(link).join('') + (rest.length
+    ? `<details><summary aria-label="More links" title="More links"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg></summary><ul>${rest.map((l) => `<li>${link(l)}</li>`).join('')}</ul></details>` : '');
+  nav.classList.toggle('more', rest.length > 0); nav.style.setProperty('--shown', String(shown.length));
+  nav.hidden = !b.links.length;
   render();
 }
+/** A small line icon picked from a link's label. */
+function linkIcon(label: string): string {
+  const k = label.toLowerCase(), d =
+    /web|site|home|app/.test(k) ? '<circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-2.2 2.4-2.2 10.6 0 13M8 1.5c2.2 2.4 2.2 10.6 0 13"/>'
+    : /^x$|twitter/.test(k) ? '<path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/>'
+    : /discord|telegram|chat|forum/.test(k) ? '<path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/>'
+    : /github|gitlab|code/.test(k) ? '<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/>'
+    : /doc|medium|blog|paper/.test(k) ? '<path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3M5.5 8h5M5.5 11h5"/>'
+    : '<path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/>';
+  return `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
+}
+document.addEventListener('click', (e) => { // close the links menu when tapping elsewhere
+  const open = document.querySelector<HTMLDetailsElement>('#card-links details[open]');
+  if (open && !open.contains(e.target as Node)) open.open = false;
+});
+$('card-copy').addEventListener('click', () => {
+  const b = $('card-copy');
+  if (path) void navigator.clipboard.writeText(path).then(() => { b.classList.add('done'); b.title = 'Copied'; setTimeout(() => { b.classList.remove('done'); b.title = 'Copy token path'; }, 1500); }, () => { b.title = 'Could not copy'; });
+});
 createStage((scene) => {
   const narrow = innerWidth < 820, n = narrow ? narrowHole() : null, r = n ? n.r : Math.min(innerWidth * 0.13, 190);
   const x = n ? n.x : innerWidth * 0.74, y = n ? n.y : 96 + r;
@@ -125,8 +146,11 @@ function render() {
 }
 /** The summary beside the chart: prices, size, change over each window, and who bought and sold in this one. */
 function card(d: Detail, m: MarketRow, now: number) {
-  const { row } = d, rate = money.rate(), logo = brand?.logo && !brand.banner ? `<img class="tlogo" src="${esc(brand.logo)}" alt="" width="20" height="20" />` : '';
-  $('card-pair').innerHTML = `${logo}${esc(symbol)} / ${esc(symbolOf(m.pairedWith))}`; $('card-venue').textContent = `${m.venue}, ${m.feePct}% fee`;
+  const { row } = d, rate = money.rate();
+  if (!brand?.name) $('card-name').textContent = symbol;
+  $('card-pair').textContent = `${symbol} / ${symbolOf(m.pairedWith)}`;
+  $('card-chain').textContent = NETWORK.id === 'mainnet' ? 'gno.land' : 'gno.land testnet'; $('card-venue').textContent = m.venue;
+  $('card-fee').textContent = `${m.feePct}%`; $('card-fee').title = 'Fee per trade';
   $('c-usd').textContent = rate !== null && row.price !== null ? usdPrice(row.price * rate) : 'n/a'; $('c-gnot').textContent = price(row.price);
   money.set($('c-dep'), row.depth, 'amount'); money.set($('c-cap'), row.marketCap, 'amount'); $('c-acc').textContent = count(row.accounts);
   document.querySelectorAll<HTMLElement>('[data-chg]').forEach((b) => {

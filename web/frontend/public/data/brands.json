@@ -1,6 +1,7 @@
 {
   "mainnet": {
     "gno.land/r/gnoswap/gns.GNS": {
+      "name": "Gnoswap",
       "logo": "/brands/gns-logo.svg",
       "links": [
         {
@@ -32,6 +33,7 @@
   },
   "onyx": {
     "gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv.DXV": {
+      "name": "DexVision Demo",
       "logo": "/brands/dxv-logo.png",
       "banner": "/brands/dxv-banner.jpg",
       "links": [

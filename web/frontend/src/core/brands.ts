@@ -2,14 +2,14 @@
  * Token branding shown on DexVision only: a logo, a header image and links, listed by the DexVision team
  * in public/data/brands.json (see web/frontend/BRANDS.md). Nothing here is read from or written to the chain.
  *
- *   { "onyx": { "gno.land/r/…/dxv.DXV": { "logo": "/brands/dxv-logo.png", "banner": "/brands/dxv-banner.jpg",
+ *   { "onyx": { "gno.land/r/…/dxv.DXV": { "name": "DexVision Demo", "logo": "/brands/dxv-logo.png", "banner": "/brands/dxv-banner.jpg",
  *               "links": [{ "label": "Website", "url": "https://…" }] } }, "mainnet": {} }
  */
 export interface BrandLink { label: string; url: string }
-export interface Brand { logo: string | null; banner: string | null; links: BrandLink[] }
+export interface Brand { name: string | null; logo: string | null; banner: string | null; links: BrandLink[] }
 export type Brands = ReadonlyMap<string, Brand>;
 
-const MAX_LINKS = 8, MAX_LABEL = 24;
+const MAX_LINKS = 8, MAX_LABEL = 24, MAX_NAME = 40;
 /** Images are served by this site under /brands/, or come from an https address. */
 const image = (v: unknown): string | null =>
   typeof v === 'string' && (/^\/brands\/[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(v) || isHttps(v)) ? v : null;
@@ -29,7 +29,8 @@ export function parseBrands(json: unknown, network: string): Brands {
       const { label, url } = (l && typeof l === 'object' ? l : {}) as Record<string, unknown>;
       return typeof label === 'string' && label.trim() && label.length <= MAX_LABEL && typeof url === 'string' && isHttps(url) ? [{ label: label.trim(), url }] : [];
     }).slice(0, MAX_LINKS);
-    const b: Brand = { logo: image(r['logo']), banner: image(r['banner']), links };
+    const name = typeof r['name'] === 'string' && r['name'].trim() && r['name'].trim().length <= MAX_NAME ? r['name'].trim() : null;
+    const b: Brand = { name, logo: image(r['logo']), banner: image(r['banner']), links };
     if (b.logo || b.banner || b.links.length) out.set(path, b);
   }
   return out;
