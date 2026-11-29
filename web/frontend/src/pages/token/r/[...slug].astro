@@ -10,5 +10,13 @@ const { t } = Astro.props as { t: Indexed };
 const who = t.name ? `${t.symbol} (${t.name})` : t.symbol, chain = t.net === 'mainnet' ? 'gno.land' : 'the gno.land testnet';
 const title = `${who} price, chart and trades on ${t.net === 'mainnet' ? 'gno.land' : 'gno.land testnet'} | DexVision`;
 const description = `${who} live price in USD and GNOT, price chart, recent trades, top traders and holders on ${chain}, read straight from the chain.`;
+// Plain facts known before the page runs: where the token lives, where it trades, and what this page shows of it.
+const realm = t.path.slice(0, t.path.lastIndexOf('.')), curve = /\/gnomi\/pad(v\d+)?\./.test(t.path), tradable = !curve || /\/gnomi\/padv3\./.test(t.path);
+const market = curve ? 'on a Gnomi launchpad bonding curve, where the price rises as tokens are bought and falls as they are sold' : 'in Gnoswap pools';
+const explain = [
+  `${who} is a token on ${t.net === 'mainnet' ? 'gno.land, the Gno blockchain' : 'the gno.land testnet (onyx-1), where tokens have no real value'}. Its contract is the realm ${realm}, and it trades against GNOT, the chain's native coin, ${market}.`,
+  `DexVision reads everything on this page straight from the chain, with no server in between: the live ${t.symbol} price in US dollars and in GNOT, a price chart with candles from one minute to one day, every recent trade with the account behind it, and how many tokens changed hands in the last hour, six hours, day and week.`,
+  `The Top traders tab ranks the accounts that made the most from trading ${t.symbol}, counting what they still hold at today's price. The Holders tab shows who holds ${t.symbol}${curve ? '' : ', and who can withdraw the liquidity behind its price'}.${tradable ? ` You can also buy and sell ${t.symbol} here with the Adena wallet.` : ''}`,
+];
 ---
-<TokenPage title={title} share={`${t.symbol} on DexVision`} description={description} canonical={t.url} net={t.net} symbol={t.symbol} index />
+<TokenPage title={title} share={`${t.symbol} on DexVision`} description={description} canonical={t.url} net={t.net} symbol={t.symbol} index explain={explain} />

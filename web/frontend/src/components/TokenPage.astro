@@ -7,8 +7,9 @@ import Spectra from './Spectra.astro';
  * The token page. `src/pages/token.astro` serves it for any token (the 404 page too); `src/pages/token/r/[...slug].astro`
  * prerenders it for the tokens in src/data/indexed.json, with their own title, address and chain, so search engines index them.
  */
-interface Props { title: string; description: string; share?: string; canonical?: string; net?: 'mainnet' | 'onyx'; symbol?: string; index?: boolean }
-const { title, description, share, canonical, net, symbol = '', index = false } = Astro.props;
+interface Props { title: string; description: string; share?: string; canonical?: string; net?: 'mainnet' | 'onyx'; symbol?: string; index?: boolean; explain?: string[] }
+/** `explain`: a few plain paragraphs about the token, in the page itself so search engines read them without running it. */
+const { title, description, share, canonical, net, symbol = '', index = false, explain } = Astro.props;
 const wins = [['3600000', '1H'], ['21600000', '6H'], ['86400000', '24H'], ['604800000', '7D']];
 const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['cap', 'Market cap'], ['sup', 'Supply'], ['acc', 'Accounts'], ['age', 'Age'], ['dec', 'Decimals']];
 ---
@@ -153,6 +154,8 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
       <dialog id="trader" aria-label="Trader"></dialog>
 
 
+      {explain && <section class="block2 explain"><h2>About {symbol} on DexVision</h2>{explain.map((p) => <p>{p}</p>)}</section>}
+
       <section class="block2 contract"><h2>Contract</h2>
         <p class="addr"><a id="realm" href="#top"></a><button id="copy" class="plain">Copy address</button></p>
         <details id="source"><summary>Read the source</summary><div class="src"><div id="files" role="group" aria-label="Source files"></div><pre id="code" tabindex="0"></pre></div></details>
@@ -262,6 +265,7 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
   .addr #realm { display: inline-block; padding: 8px 0; }
   @media (pointer: coarse) { .frames button, .tools button, .slip button { min-height: 36px; min-width: 32px; } .back a { display: inline-block; padding: 10px 0; } .tabrow [role='tab'] { min-height: 44px; } #files button { min-height: 40px; } }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px 26px; margin: 30px 0 6px; font-variant-numeric: tabular-nums; } .facts dd { font-size: 19px; } .facts.lead { margin: 0 0 24px; }
+  .explain p { max-width: 72ch; margin: 10px 0 0; color: var(--ash); line-height: 1.65; } .explain p:first-of-type { color: var(--ink); }
   .block2 { margin-top: 40px; } h2 { margin: 0 0 6px; font: 800 24px/1.1 var(--display); font-variation-settings: 'wdth' 130; } h2 small { font: 400 13px/1 var(--data); color: var(--ash); margin-left: 10px; }
   #markets button { font: 400 14px/1.2 var(--data); color: var(--ash); padding: 4px 0; } #markets button b { font: 800 18px/1.1 var(--display); font-variation-settings: 'wdth' 110; color: var(--ink); } #markets tr[aria-selected='true'] { background: linear-gradient(90deg, color-mix(in srgb, var(--blue) 30%, transparent), transparent 70%); } #markets th { padding-left: 12px; } .off { opacity: .5; }
   .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; margin: 4px 0 8px; }
@@ -307,9 +311,9 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
     .views svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     #page { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     #page[data-view='info'] :is(.desk > .chart, .tabbed) { display: none; }
-    #page[data-view='both'] :is(.side > *, #about, .markets, .contract) { display: none; }
-    #page[data-view='chart'] :is(.side > *, #about, .markets, .tabbed, .contract) { display: none; }
-    #page[data-view='txns'] :is(.desk > .chart, .side > *, #about, .markets, .contract) { display: none; }
+    #page[data-view='both'] :is(.side > *, #about, .markets, .explain, .contract) { display: none; }
+    #page[data-view='chart'] :is(.side > *, #about, .markets, .tabbed, .explain, .contract) { display: none; }
+    #page[data-view='txns'] :is(.desk > .chart, .side > *, #about, .markets, .explain, .contract) { display: none; }
     #page[data-view='chart'] .slot.chart { min-height: max(420px, calc(100dvh - 230px)); }
     
   }
