@@ -30,7 +30,7 @@ export function widen(lo: number, hi: number): { minValue: number; maxValue: num
 const axis = (p: number) => (p < -1e-12 ? '' : p < 1e-12 ? '0' : price(p));
 const PREFS = 'dexvision:chart';
 function readPrefs(): Prefs {
-  const d: Prefs = { scale: 'linear', volume: true, ema: true, trades: true, mine: true };
+  const d: Prefs = { scale: 'linear', volume: true, ema: true, trades: false, mine: true }; // trade marks are opt-in: plain candles first
   try {
     const j = JSON.parse(localStorage.getItem(PREFS) ?? '{}') as Partial<Prefs>;
     return { scale: j.scale !== undefined && j.scale in SCALES ? j.scale : d.scale, volume: j.volume ?? d.volume, ema: j.ema ?? d.ema, trades: j.trades ?? d.trades, mine: j.mine ?? d.mine };

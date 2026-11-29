@@ -1,8 +1,8 @@
 import type { CustomBarItemData, CustomData, CustomSeriesOptions, CustomSeriesPricePlotValues, CustomSeriesWhitespaceData, ICustomSeriesPaneRenderer, ICustomSeriesPaneView, PaneRendererCustomData, PriceToCoordinateConverter, Time } from 'lightweight-charts';
 import { customSeriesDefaultOptions } from 'lightweight-charts';
 
-/** A candle drawn as an emission line: the body is the bright core, the range its faint extent, volume its glow. */
-export interface Line extends CustomData<Time> { open: number; high: number; low: number; close: number; glow: number; quiet: boolean; /** Moving average here, if known. */ ema: number | null; /** Weight of each side, 0 (none) to 1 (the heaviest in view). */ buy: number; sell: number; /** The reader's own trades here. */ mine: readonly { price: number; buy: boolean }[] }
+/** A plain candlestick (wick and solid body), with optional trade marks, moving average and the reader's own trades. */
+export interface Line extends CustomData<Time> { open: number; high: number; low: number; close: number; /** Volume against the largest in view, 0 to 1 (kept for callers; plain candles do not use it). */ glow: number; quiet: boolean; /** Moving average here, if known. */ ema: number | null; /** Weight of each side, 0 (none) to 1 (the heaviest in view). */ buy: number; sell: number; /** The reader's own trades here. */ mine: readonly { price: number; buy: boolean }[] }
 interface Options extends CustomSeriesOptions { up: string; down: string; dim: string; average: string; showEma: boolean; showTrades: boolean; showMine: boolean }
 type Target = Parameters<ICustomSeriesPaneRenderer['draw']>[0];
 
@@ -32,18 +32,13 @@ class Renderer implements ICustomSeriesPaneRenderer {
           c.fillStyle = rgba(o.dim, 0.55); c.fillRect(Math.round(x - w / 2), Math.round(yc * vx), Math.round(w), Math.max(1, Math.round(vx)));
           continue;
         }
-        const up = v.close >= v.open, col = up ? o.up : o.down, core = Math.max(2 * hx, Math.min(slot * 0.26, 7 * hx)), halo = Math.max(core * 1.6, Math.min(slot * 1.5, 46 * hx)) * (0.55 + v.glow * 0.45);
-        const top = Math.min(yo, yc) * vx, bot = Math.max(yo, yc) * vx, hi = yh * vx, lo = yl * vx, pad = 5 * vx;
-        // glow
-        const g = c.createLinearGradient(x - halo, 0, x + halo, 0), a = (up ? 0.16 : 0.1) + v.glow * (up ? 0.5 : 0.3);
-        g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.5, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
-        c.fillStyle = g; c.fillRect(x - halo, top - pad, halo * 2, Math.max(bot - top, 1) + pad * 2);
-        // range
-        c.fillStyle = rgba(col, 0.5); c.fillRect(Math.round(x - hx / 2), Math.round(hi), Math.max(1, Math.round(hx)), Math.max(1, Math.round(lo - hi)));
-        // core: filled when it rose, hollow when it fell, so colour is not the only cue
-        const h = Math.max(bot - top, 2 * vx), cx = Math.round(x - core / 2), cw = Math.round(core);
-        if (up) { c.fillStyle = col; c.fillRect(cx, Math.round(top), cw, Math.round(h)); if (cw >= 5) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(Math.round(x - hx / 2), Math.round(top), Math.max(1, Math.round(hx)), Math.round(h)); } }
-        else { c.fillStyle = '#090909'; c.fillRect(cx, Math.round(top), cw, Math.round(h)); c.strokeStyle = col; c.lineWidth = Math.max(1, Math.round(1.25 * hx)); c.strokeRect(cx + 0.5, Math.round(top) + 0.5, Math.max(1, cw - 1), Math.max(1, Math.round(h) - 1)); }
+        // a plain candle: a thin wick over the whole range and a solid body from open to close
+        const up = v.close >= v.open, col = up ? o.up : o.down;
+        const body = Math.max(1, Math.min(Math.round(slot * 0.7), Math.round(16 * hx))), wick = Math.max(1, Math.round(hx));
+        const top = Math.round(Math.min(yo, yc) * vx), bot = Math.round(Math.max(yo, yc) * vx), hi = Math.round(yh * vx), lo = Math.round(yl * vx);
+        c.fillStyle = col;
+        c.fillRect(x - Math.floor(wick / 2), hi, wick, Math.max(1, lo - hi));
+        c.fillRect(x - Math.floor(body / 2), top, body, Math.max(Math.round(vx), bot - top));
         if (o.showTrades) { if (v.buy) tick(x, lo, v.buy, true); if (v.sell) tick(x, hi, v.sell, false); }
       }
       if (o.showEma) { // drawn here, not as a second series, so it follows the same scale in every mode
