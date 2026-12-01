@@ -334,7 +334,8 @@ const facts = [['vol', '24h volume'], ['tr', '24h trades'], ['dep', 'Depth'], ['
     #page[data-view='chart'] :is(.side > *, #about, .markets, .tabbed, .explain, .contract) { display: none; }
     #page[data-view='txns'] :is(.desk > .chart, .side > *, #about, .markets, .explain, .contract) { display: none; }
     #page[data-view='chart'] .slot.chart { min-height: max(420px, calc(100dvh - 230px)); }
-    
   }
+  /* 16px or more, or iPhone zooms in on tap and the bottom bar no longer stays put. */
+  @media (pointer: coarse) { .p-form :is(input, textarea) { font-size: 16px; } }
   @media (max-width: 400px) { .views button { flex-direction: column; gap: 4px; font-size: 11px; } }
 </style>

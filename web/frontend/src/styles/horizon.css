@@ -14,6 +14,8 @@
 :root[data-net='onyx'] { --ember: var(--red); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* Nothing may widen the page past the screen: on iPhone a wider page pans sideways and drags the fixed bars along. */
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--void); color: var(--ink); font: 400 13px/1.5 var(--data); font-stretch: 85%; }
 a { color: inherit; } :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -149,4 +151,6 @@ h1 i { will-change: auto; }
 .credit { color: var(--ash); font-size: 11px; } .credit a { color: inherit; }
 
 /* phones and tablets: the token column stays put while the figures scroll sideways */
+/* iPhone zooms into any field under 16px when it is tapped and stays zoomed, and a zoomed page scrolls its fixed bars away. */
+@media (pointer: coarse) { .search input, .pickm select { font-size: 16px; } }
 @media (max-width: 820px) { #market table :is(thead th:first-child, th[scope="row"]) { position: sticky; left: 0; z-index: 1; background: var(--void); box-shadow: 1px 0 0 var(--rule); } }
