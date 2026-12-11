@@ -19,7 +19,7 @@ export interface Network {
 export const NETWORKS: Record<Network['id'], Network> = {
   mainnet: {
     id: 'mainnet', chainId: 'gnoland-1', rpc: 'https://rpc.gno.land:443', indexer: 'https://indexer.gno.land/graphql/query',
-    gnoweb: 'https://gno.land', tokeninfo: '', seeded: true, gnomi: true, trading: true,
+    gnoweb: 'https://gno.land', tokeninfo: 'gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1', seeded: true, gnomi: true, trading: true,
   },
   onyx: {
     id: 'onyx', chainId: 'onyx-1', rpc: 'https://rpc.onyx.testnets.gno.land:443', indexer: 'https://indexer.onyx.testnets.gno.land/graphql/query',

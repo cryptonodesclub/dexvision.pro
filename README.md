@@ -8,6 +8,7 @@ For the Gnome Tavern hackathon it adds **`tokeninfo`**, a realm that answers the
 
 - App: https://dexvision.pro (opens on the **onyx-1** testnet; click the chain name in the header for mainnet)
 - X: [@dexvisionpro](https://x.com/dexvisionpro)
+- Realm on Mainnet: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`](https://gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1)
 - Realm on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1)
 - Demo token on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv)
 - Demo video: _link added with the submission_
@@ -120,7 +121,7 @@ There is no backend. The browser reads the chain, keeps past trades in IndexedDB
 cd web/frontend
 npm ci
 npm run dev        # http://localhost:4321 (onyx-1), add ?network=mainnet for gnoland-1
-npm test           # 165 tests
+npm test           # 181 tests
 npm run check      # TypeScript
 
 # the realms (needs the gno toolchain, https://docs.gno.land/builders/install)
@@ -134,11 +135,11 @@ cd realm/demotoken && gno test -v .
 | --- | --- | --- |
 | onyx-1 | `gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1` | deployed at block 1432851 |
 | onyx-1 | `gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv` | deployed at block 1432881 |
-| gnoland-1 | `tokeninfo` | after the hackathon |
+| gnoland-1 | `gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1` | deployed at block 2210621 (live) |
 
 ## Roadmap
 
-- Deploy `tokeninfo` on mainnet and invite token teams to fill in their profiles.
+- Invite mainnet token teams to fill in their on-chain profiles in `tokeninfo`.
 - Show profiles in the token list (logos next to symbols).
 - Let launchpads set a profile from the token realm when a token is created.
 - Token safety facts read from the contract source: who can mint, pause or change fees.

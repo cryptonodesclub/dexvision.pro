@@ -15,7 +15,7 @@ A listing costs **500 DXV**, paid on the Onyx testnet to the address that deploy
 `g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh`. It includes:
 
 - the logo, header image and links on DexVision (this page's steps), and
-- publishing the token's on-chain `tokeninfo` profile (description, logo, website, X, Telegram, Discord, GitHub). For that, the token's owner first adds the address above as an editor: `AddEditor(<token path>, g1zascal…fchh)` in `gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`. They can take it back with `RemoveEditor`. `tokeninfo` is only on Onyx today, so this part is for testnet tokens until it is deployed on mainnet.
+- publishing the token's on-chain `tokeninfo` profile (description, logo, website, X, Telegram, Discord, GitHub). For that, the token's owner first adds the address above as an editor: `AddEditor(<token path>, g1zascal…fchh)` in `gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`. They can take it back with `RemoveEditor`. `tokeninfo` is live on both Onyx and mainnet (`gnoland-1`), so the owner adds the editor on the chain where the token lives.
 
 Teams can still publish their own `tokeninfo` profile for free, signing with Adena from the token page; the 500 DXV buys the DexVision listing and the service of doing both.
 
