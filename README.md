@@ -11,7 +11,7 @@ For the Gnome Tavern hackathon it adds **`tokeninfo`**, a realm that answers the
 - Realm on Mainnet: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`](https://gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1)
 - Realm on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/tokeninfo/v1)
 - Demo token on Onyx: [`gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv`](https://onyx.testnets.gno.land/r/g1zascal5l8qyq6a3nsxgh3mms8s39t74yy0fchh/dxv)
-- Demo video: _link added with the submission_
+- Demo video: https://www.youtube.com/watch?v=KRJJ4RIaOD0
 
 ## What it does
 
